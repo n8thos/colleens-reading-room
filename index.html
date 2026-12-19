@@ -214,6 +214,11 @@
       background: var(--surface-alt);
     }
 
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
     .btn-primary {
       background: var(--forest);
       border-color: var(--forest);
@@ -2098,7 +2103,7 @@
           });
         });
 
-        // Bulk-Edit Table events (no auto-push; single Save All & Push button)
+        // Bulk-Edit Table events
         var bulkBody = document.getElementById("bulk-table-body");
         if (bulkBody) {
           bulkBody.addEventListener("input", function (e) {
@@ -2134,6 +2139,7 @@
             }
           }
           renderBulkTable();
+          updateBulkDirtyBadge();
           showToast("Loaded finalized seasonal arc into draft — click Save All & Push to commit.");
         });
 
@@ -2143,13 +2149,24 @@
           showToast("Discarded unsaved table edits.");
         });
 
+        // Fixed Save All & Push to Sheet handler: pushes immediately before re-rendering
         document.getElementById("btn-bulk-save").addEventListener("click", function () {
           if (!bulkDraft) return;
+          var btn = this;
+          btn.disabled = true;
+          btn.textContent = "Pushing…";
+
           state.books = clone(bulkDraft);
-          saveState(true);
-          renderCuratorView();
+          saveState(true);     // Save locally immediately without debounce
+          pushToCloud(true);   // Push directly to Google Sheet before re-rendering
+
           renderColleenView();
-          pushToCloud(true);
+          renderCuratorView();
+
+          setTimeout(function () {
+            btn.disabled = false;
+            btn.textContent = "Save All & Push to Sheet";
+          }, 1200);
         });
 
         var ebookFiltersEl = document.getElementById("ebook-filters");
