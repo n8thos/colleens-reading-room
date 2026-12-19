@@ -61,7 +61,7 @@
     /* Layout */
     .container {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 0 1rem;
     }
@@ -512,11 +512,6 @@
       gap: 0.9rem;
     }
 
-    .book-card.spotlight-selected {
-      border-color: var(--forest);
-      box-shadow: 0 0 0 2px rgba(36, 59, 50, 0.14);
-    }
-
     .card-top {
       display: flex;
       align-items: center;
@@ -600,6 +595,82 @@
       font-size: 0.85rem;
       color: var(--muted);
       margin-bottom: 1rem;
+    }
+
+    /* Bulk-Edit Lineup Table */
+    .bulk-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .bulk-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+    }
+
+    .bulk-table {
+      width: 100%;
+      min-width: 1040px;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    .bulk-table th {
+      text-align: left;
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.6rem 0.55rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .bulk-table td {
+      padding: 0.5rem 0.45rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .bulk-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .bulk-table tr.bulk-dirty {
+      background: var(--gold-soft);
+    }
+
+    .bulk-table input,
+    .bulk-table select,
+    .bulk-table textarea {
+      width: 100%;
+      padding: 0.38rem 0.5rem;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.8rem;
+      line-height: 1.35;
+    }
+
+    .bulk-table textarea {
+      resize: vertical;
+      min-height: 54px;
+    }
+
+    .bulk-month-cell {
+      font-weight: 700;
+      color: var(--forest);
+      white-space: nowrap;
+      padding-top: 0.75rem !important;
     }
 
     .checklist-card {
@@ -878,11 +949,46 @@
         </div>
       </div>
 
-      <!-- Tools row: Add/Update Book + Backup -->
+      <!-- NEW: Bulk-Edit 12-Month Lineup Table -->
+      <div class="panel">
+        <div class="bulk-toolbar">
+          <div>
+            <h3 class="panel-title" style="margin-bottom:0.15rem;">Bulk-Edit 12-Month Lineup Table</h3>
+            <p style="font-size:0.84rem;color:var(--muted);">
+              Edit any titles, summaries, secret gift pairings, or cover URLs in one place, then click <strong>Save All &amp; Push to Sheet</strong> once.
+            </p>
+          </div>
+          <div class="action-row" style="align-items:center;">
+            <span class="badge badge-genre" id="bulk-dirty-badge">All changes saved</span>
+            <button type="button" class="btn btn-sm" id="btn-bulk-load-defaults">Load New Seasonal Arc</button>
+            <button type="button" class="btn btn-sm" id="btn-bulk-discard">Discard</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-bulk-save">Save All &amp; Push to Sheet</button>
+          </div>
+        </div>
+
+        <div class="bulk-table-wrap">
+          <table class="bulk-table">
+            <thead>
+              <tr>
+                <th style="width:80px;">Month</th>
+                <th style="width:150px;">Title</th>
+                <th style="width:130px;">Author</th>
+                <th style="width:105px;">Genre</th>
+                <th style="width:205px;">Synopsis (Colleen sees)</th>
+                <th style="width:205px;">Secret Gift Pairing</th>
+                <th style="width:165px;">Cover URL Override</th>
+              </tr>
+            </thead>
+            <tbody id="bulk-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tools row: Single-Month Edit + Reminders/AI/Ebooks -->
       <div class="curator-two-col">
         <div class="panel">
           <h3 class="panel-title">Add / Update Book Suggestion</h3>
-          <p class="panel-sub">Edit any month's primary title, alternative, synopsis, or secret gift pairing.</p>
+          <p class="panel-sub">Edit any single month's primary title, alternative, synopsis, or secret gift pairing.</p>
           <form id="curator-book-form" class="form-grid">
             <div class="form-grid form-grid-2">
               <div class="field">
@@ -1086,33 +1192,6 @@
         <div id="curator-action-queue"></div>
         <div id="curator-checklists"></div>
       </div>
-
-      <!-- How This Works & Sync Guide -->
-      <div class="panel">
-        <h3 class="panel-title">How This Works &amp; Sync Guide</h3>
-        <p class="panel-sub">How the three tabs interact, and how to share updates between your device and Colleen's.</p>
-        <div style="display:grid;gap:0.85rem;font-size:0.87rem;color:#3E3833;line-height:1.55;">
-          <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.85rem 1rem;">
-            <strong style="color:var(--forest);">1. How the Pages Interact</strong>
-            <ul style="margin:0.4rem 0 0 1.2rem;">
-              <li><strong>Colleen's View:</strong> Shows only the single active <em>Next Box Up</em> (plus any month you mark as <em>Delivered</em> in Past Deliveries). Colleen never sees future months or gift pairings.</li>
-              <li><strong>Ebook Shelf:</strong> Automatically displays the lighter ebook paired with the active <em>Next Box Up</em> month, plus any ebooks Colleen saves or marks read.</li>
-              <li><strong>Curator's Desk (PIN-locked):</strong> Shows the full 12-month calendar, secret gift pairings, and your automatic prep queue. Clicking <em>Set as Next Box Up</em> advances Colleen's View and Ebook Shelf immediately.</li>
-            </ul>
-          </div>
-          <div style="background:var(--gold-soft);border:1px solid #E6CE95;border-radius:var(--radius-sm);padding:0.85rem 1rem;color:#543D0E;">
-            <strong>2. Why Standalone HTML Doesn't Sync Automatically</strong>
-            <p style="margin-top:0.3rem;">
-              Right now, all changes save to <code>localStorage</code>—which lives only inside the browser on the device where you clicked. If Colleen opens the file on her phone and confirms a book, your laptop won't see it unless both devices read/write to a shared backend:
-            </p>
-            <ul style="margin:0.35rem 0 0 1.2rem;">
-              <li><strong>Option A — Same Device (Works Today):</strong> Share one iPad/laptop as the household "Reading Room," or use <em>Export / Import JSON Backup</em> above.</li>
-              <li><strong>Option B — Google Sheet + Apps Script:</strong> Host the 12-month table in a free Google Sheet with a tiny Apps Script web URL so this HTML fetches and saves live rows.</li>
-              <li><strong>Option C — Built-In Live Cloud Sync:</strong> Let me connect automatic cloud sync directly into this app so you and Colleen see every confirmation, swap, note, and ebook save instantly from anywhere—no Sheets setup required.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
     </section>
   </main>
 
@@ -1177,31 +1256,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: NOTIFY NATE ==================== -->
-  <div class="modal-backdrop" id="modal-notify" role="dialog" aria-modal="true" aria-labelledby="notify-modal-title">
-    <div class="modal">
-      <div class="modal-header">
-        <div>
-          <div class="eyebrow">Share Your Choice</div>
-          <h3 id="notify-modal-title">Notify Nate</h3>
-        </div>
-        <button type="button" class="modal-close" data-close-modal="modal-notify" aria-label="Close">&times;</button>
-      </div>
-      <p style="font-size:0.86rem;color:var(--muted);margin-bottom:0.8rem;">
-        Send this summary to Nate so he can order your book and plan your surprise box.
-      </p>
-      <div class="field">
-        <label for="notify-textarea">Message Summary</label>
-        <textarea id="notify-textarea" rows="5"></textarea>
-      </div>
-      <div class="action-row" style="margin-top:1rem;">
-        <button type="button" class="btn btn-primary" id="btn-notify-copy">Copy Text</button>
-        <button type="button" class="btn btn-terracotta" id="btn-notify-email">Open Email</button>
-        <button type="button" class="btn btn-gold" id="btn-notify-sms">Open SMS</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Toast Container -->
   <div class="toast-wrap" id="toast-wrap"></div>
 
@@ -1217,32 +1271,28 @@
       var syncTimer = null;
       var state = null;
       var lastAiGiftText = "";
+      var bulkDraft = null;
 
+      /* Finalized 12-Month Seasonal Arc */
       var DEFAULT_BOOKS = [
         {
           id: 1, monthNum: 1, month: "Jan", monthFull: "January",
-          title: "The Fifth Season", author: "N.K. Jemisin",
-          genre: "Fiction", seriesNote: "Completed Trilogy: The Broken Earth (Hugo winner)",
-          alt: "Piranesi by Susanna Clarke",
-          synopsis: "In a land tormented by catastrophic geological seasons, a mother searches for her missing daughter as the world fractures around them.",
-          gift: "Heavyweight dark-stone mug, black volcanic-salt dark chocolate, smoky lapsang souchong tea.",
+          title: "The Goblin Emperor", author: "Katherine Addison",
+          isbn: "9781250303790",
+          coverUrl: "https://covers.openlibrary.org/b/isbn/9781250303790-L.jpg",
+          genre: "Fiction", seriesNote: "Cozy Winter • Standalone (optional companions)",
+          alt: "A Gentleman in Moscow by Amor Towles",
+          synopsis: "When tragedy unexpectedly places the overlooked, half-goblin youngest son on the Elflands throne, he navigates court intrigue with quiet kindness and grit.",
+          gift: "Handcrafted stoneware tea mug, honey-chamomile loose leaf tea, crisp shortbread biscuits.",
           status: "Pending", note: "",
           checks: { ordered: false, received: false, gifts: false, wrapped: false, delivered: false }
         },
         {
           id: 2, monthNum: 2, month: "Feb", monthFull: "February",
-          title: "The Dawn of Everything", author: "David Graeber & David Wengrow",
-          genre: "Nonfiction", seriesNote: "Oversimplified History",
-          alt: "Sapiens by Yuval Noah Harari",
-          synopsis: "A bold rethinking of human history showing that early societies were far more creative, flexible, and surprising than textbooks claim.",
-          gift: "Beeswax candle, fine-tipped archival pen, annotation page flags.",
-          status: "Pending", note: "",
-          checks: { ordered: false, received: false, gifts: false, wrapped: false, delivered: false }
-        },
-        {
-          id: 3, monthNum: 3, month: "Mar", monthFull: "March",
           title: "A Gentleman in Moscow", author: "Amor Towles",
-          genre: "Fiction", seriesNote: "Standalone Literary",
+          isbn: "9780670026197",
+          coverUrl: "https://covers.openlibrary.org/b/isbn/9780670026197-L.jpg",
+          genre: "Fiction", seriesNote: "Cozy & Reflective • Standalone Literary",
           alt: "The Remains of the Day by Kazuo Ishiguro",
           synopsis: "Sentenced to house arrest inside a grand Moscow hotel in 1922, a witty aristocrat builds a rich, luminous life across decades.",
           gift: "Small-batch cocktail bitters, dried orange slices, Art Deco brass bookmark.",
@@ -1250,59 +1300,71 @@
           checks: { ordered: false, received: false, gifts: false, wrapped: false, delivered: false }
         },
         {
+          id: 3, monthNum: 3, month: "Mar", monthFull: "March",
+          title: "Braiding Sweetgrass", author: "Robin Wall Kimmerer",
+          isbn: "9781571313560",
+          coverUrl: "https://covers.openlibrary.org/b/isbn/9781571313560-L.jpg",
+          genre: "Nonfiction", seriesNote: "Waking Up Spring • Indigenous Wisdom & Botany",
+          alt: "Salt: A World History by Mark Kurlansky",
+          synopsis: "A restorative blend of botany and Indigenous wisdom examining reciprocity, gratitude, and our living relationship with the natural world.",
+          gift: "Botanical beeswax candle, wildflower seed packet, unlined field notebook.",
+          status: "Pending", note: "",
+          checks: { ordered: false, received: false, gifts: false, wrapped: false, delivered: false }
+        },
+        {
           id: 4, monthNum: 4, month: "Apr", monthFull: "April",
-          title: "The Body: A Guide for Occupants", author: "Bill Bryson",
-          genre: "Nonfiction", seriesNote: "Human Condition",
-          alt: "Being Mortal by Atul Gawande",
-          synopsis: "An entertaining, wonder-filled tour through how our bodies actually work—and the quirky history of how we discovered it.",
-          gift: "Luxury hand balm, lavender bath salts, merino reading socks.",
+          title: "The Fifth Season", author: "N.K. Jemisin",
+          isbn: "9780316229296",
+          coverUrl: "https://covers.openlibrary.org/b/isbn/9780316229296-L.jpg",
+          genre: "Fiction", seriesNote: "High-Energy Spring • Completed Trilogy (Hugo winner)",
+          alt: "Piranesi by Susanna Clarke",
+          synopsis: "In a land tormented by catastrophic geological seasons, a mother searches for her missing daughter as the world fractures around them.",
+          gift: "Heavyweight dark-stone mug, black volcanic-salt dark chocolate, smoky lapsang souchong tea.",
           status: "Pending", note: "",
           checks: { ordered: false, received: false, gifts: false, wrapped: false, delivered: false }
         },
         {
           id: 5, monthNum: 5, month: "May", monthFull: "May",
-          title: "Piranesi", author: "Susanna Clarke",
-          genre: "Fiction", seriesNote: "Standalone (Women's Prize winner)",
-          alt: "The Bear and the Nightingale by Katherine Arden",
-          synopsis: "Inside an endless labyrinth of classical halls and ocean tides, a gentle observer uncovers clues to another world and his own past.",
-          gift: "Marble/stone coaster, clean linen candle, handmade paper journal.",
+          title: "Project Hail Mary", author: "Andy Weir",
+          isbn: "9780593135204",
+          coverUrl: "https://covers.openlibrary.org/b/isbn/9780593135204-L.jpg",
+          genre: "Fiction", seriesNote: "High-Energy Spring • Standalone Sci-Fi",
+          alt: "The Martian by Andy Weir",
+          synopsis: "A lone astronaut wakes millions of miles from Earth with amnesia—and one brilliantly inventive shot at saving humanity.",
+          gift: "Single-origin pour-over coffee sachets, anodized metallic pen, space-themed magnetic bookmark.",
           status: "Pending", note: "",
           checks: { ordered: false, received: false, gifts: false, wrapped: false, delivered: false }
         },
         {
           id: 6, monthNum: 6, month: "Jun", monthFull: "June",
-          title: "Salt: A World History", author: "Mark Kurlansky",
-          genre: "Nonfiction", seriesNote: "Hidden Backstory",
-          alt: "Braiding Sweetgrass by Robin Wall Kimmerer",
-          synopsis: "How a humble, everyday mineral shaped empires, trade routes, revolutions, and the very foods on our table.",
-          gift: "Trio of gourmet finishing salts (Maldon, smoked sea salt, truffle salt).",
+          title: "The Dawn of Everything", author: "David Graeber & David Wengrow",
+          isbn: "9780374157357",
+          coverUrl: "https://covers.openlibrary.org/b/isbn/9780374157357-L.jpg",
+          genre: "Nonfiction", seriesNote: "Sweeping Summer • Oversimplified History",
+          alt: "Sapiens by Yuval Noah Harari",
+          synopsis: "A bold rethinking of human history showing that early societies were far more creative, flexible, and surprising than textbooks claim.",
+          gift: "Beeswax candle, fine-tipped archival pen, annotation page flags.",
           status: "Pending", note: "",
           checks: { ordered: false, received: false, gifts: false, wrapped: false, delivered: false }
         },
         {
           id: 7, monthNum: 7, month: "Jul", monthFull: "July",
-          title: "Wolf Hall", author: "Hilary Mantel",
-          genre: "Fiction", seriesNote: "Completed Thomas Cromwell Trilogy (Booker Prize winner)",
-          alt: "The Name of the Rose by Umberto Eco",
-          synopsis: "A razor-sharp, atmospheric portrait of Tudor England through the eyes of the pragmatic, brilliant Thomas Cromwell.",
-          gift: "Wax seal stamp kit, Earl Grey tea, shortbread biscuits.",
-          status: "Pending", note: "",
-          checks: { ordered: false, received: false, gifts: false, wrapped: false, delivered: false }
-        },
-        {
-          id: 8, monthNum: 8, month: "Aug", monthFull: "August",
-          title: "The Wager", author: "David Grann",
-          genre: "Nonfiction", seriesNote: "Oversimplified History",
+          title: "In the Heart of the Sea", author: "Nathaniel Philbrick",
+          isbn: "9780141001821",
+          coverUrl: "https://covers.openlibrary.org/b/isbn/9780141001821-L.jpg",
+          genre: "Nonfiction", seriesNote: "Intense Summer • National Book Award Winner",
           alt: "Endurance by Alfred Lansing",
-          synopsis: "A gripping real-life tale of shipwreck, mutiny, and survival that exposes how empires rewrite history on trial.",
+          synopsis: "The gripping true account of the whaleship Essex—wrecked by a sperm whale in the Pacific—and the harrowing fight for survival that inspired Moby-Dick.",
           gift: "Sea-salt caramel popcorn, brass compass paperweight, cold-brew concentrate.",
           status: "Pending", note: "",
           checks: { ordered: false, received: false, gifts: false, wrapped: false, delivered: false }
         },
         {
-          id: 9, monthNum: 9, month: "Sep", monthFull: "September",
+          id: 8, monthNum: 8, month: "Aug", monthFull: "August",
           title: "Cloud Atlas", author: "David Mitchell",
-          genre: "Fiction", seriesNote: "Rich Literary World",
+          isbn: "9780375507250",
+          coverUrl: "https://covers.openlibrary.org/b/isbn/9780375507250-L.jpg",
+          genre: "Fiction", seriesNote: "Fun & Inventive Summer • Rich Literary World",
           alt: "Station Eleven by Emily St. John Mandel",
           synopsis: "Six nested stories spanning centuries and genres, echoing across time with masterful prose and interlocking fates.",
           gift: "Vinyl-style magnetic bookmark set, cozy throw wrap, single-origin chocolates.",
@@ -1310,1174 +1372,47 @@
           checks: { ordered: false, received: false, gifts: false, wrapped: false, delivered: false }
         },
         {
+          id: 9, monthNum: 9, month: "Sep", monthFull: "September",
+          title: "Piranesi", author: "Susanna Clarke",
+          isbn: "9781635577808",
+          coverUrl: "https://covers.openlibrary.org/b/isbn/9781635577808-L.jpg",
+          genre: "Fiction", seriesNote: "Darker Autumn • Women's Prize Winner",
+          alt: "The Bear and the Nightingale by Katherine Arden",
+          synopsis: "Inside an endless labyrinth of classical halls and ocean tides, a gentle observer uncovers eerie clues to another world and his own past.",
+          gift: "Marble/stone coaster, clean linen candle, handmade paper journal.",
+          status: "Pending", note: "",
+          checks: { ordered: false, received: false, gifts: false, wrapped: false, delivered: false }
+        },
+        {
           id: 10, monthNum: 10, month: "Oct", monthFull: "October",
-          title: "The Feather Thief", author: "Kirk Wallace Johnson",
-          genre: "Nonfiction", seriesNote: "Unique True Story & Hidden History",
-          alt: "Four Thousand Weeks by Oliver Burkeman",
-          synopsis: "A bizarre, gripping true-crime mystery about Victorian fly-tying obsession and an audacious heist at London's Natural History Museum.",
-          gift: "Minimalist 15-minute desktop hourglass, autumn-spiced tea, botanical notebook.",
+          title: "Say Nothing", author: "Patrick Radden Keefe",
+          isbn: "9780307279286",
+          coverUrl: "https://covers.openlibrary.org/b/isbn/9780307279286-L.jpg",
+          genre: "Nonfiction", seriesNote: "Darker Autumn • History & Memory",
+          alt: "Empire of Pain by Patrick Radden Keefe",
+          synopsis: "An unforgettable, somber history of The Troubles in Northern Ireland told through the human cost of secrecy, loyalty, and silence.",
+          gift: "Irish breakfast tea, sea-salt dark chocolate, autumn cedar candle.",
           status: "Pending", note: "",
           checks: { ordered: false, received: false, gifts: false, wrapped: false, delivered: false }
         },
         {
           id: 11, monthNum: 11, month: "Nov", monthFull: "November",
-          title: "The City & The City", author: "China Miéville",
-          genre: "Fiction", seriesNote: "Standalone (Hugo & World Fantasy winner)",
-          alt: "The Goblin Emperor by Katherine Addison",
-          synopsis: "A noir detective story set in two overlapping cities occupying the same physical space—where citizens are trained from birth to 'unsee' each other.",
-          gift: "Spiced apple cider mix, cinnamon biscuits, leather-bound reading log.",
+          title: "Pachinko", author: "Min Jin Lee",
+          isbn: "9781455563920",
+          coverUrl: "https://covers.openlibrary.org/b/isbn/9781455563920-L.jpg",
+          genre: "Fiction", seriesNote: "Family Connection • Multigenerational Saga",
+          alt: "Homegoing by Yaa Gyasi",
+          synopsis: "A sweeping, deeply moving saga following four generations of a Korean family building a life in Japan through resilience, sacrifice, and belonging.",
+          gift: "Roasted barley tea, honey-sesame biscuits, linen-bound reading log.",
           status: "Pending", note: "",
           checks: { ordered: false, received: false, gifts: false, wrapped: false, delivered: false }
         },
         {
           id: 12, monthNum: 12, month: "Dec", monthFull: "December",
-          title: "Say Nothing", author: "Patrick Radden Keefe",
-          genre: "Nonfiction", seriesNote: "Oversimplified History & Memory",
-          alt: "Empire of Pain by Patrick Radden Keefe",
-          synopsis: "An unforgettable, nuanced history of The Troubles told through the human cost of secrecy, loyalty, and silence.",
-          gift: "Irish breakfast tea, dark chocolate with sea salt, handwritten year-in-review card.",
-          status: "Pending", note: "",
-          checks: { ordered: false, received: false, gifts: false, wrapped: false, delivered: false }
-        }
-      ];
-
-      var DEFAULT_EBOOKS = [
-        { id: 1, monthNum: 1, month: "Jan", title: "All Systems Red", author: "Martha Wells", vibe: "Witty Sci-Fi Novella", pitch: "A sarcastic, soap-opera-loving security bot accidentally gains free will—and mostly just wants to be left alone.", saved: false, read: false, note: "" },
-        { id: 2, monthNum: 2, month: "Feb", title: "A Psalm for the Wild-Built", author: "Becky Chambers", vibe: "Cozy Philosophical", pitch: "A gentle tea monk meets a friendly robot in the woods for a warm, comforting conversation about purpose.", saved: false, read: false, note: "" },
-        { id: 3, monthNum: 3, month: "Mar", title: "Less", author: "Andrew Sean Greer", vibe: "Pulitzer Satire", pitch: "A charming, comedic around-the-world trip taken by a novelist trying to avoid his ex's wedding.", saved: false, read: false, note: "" },
-        { id: 4, monthNum: 4, month: "Apr", title: "Nothing to See Here", author: "Kevin Wilson", vibe: "Quirky Literary", pitch: "A sharp, funny, unexpectedly big-hearted story about a nanny caring for two kids who catch fire when upset.", saved: false, read: false, note: "" },
-        { id: 5, monthNum: 5, month: "May", title: "The Thursday Murder Club", author: "Richard Osman", vibe: "Clever Cozy Mystery", pitch: "Four sharp-witted retirees in a peaceful village spend their Thursdays solving cold cases—until a real one lands next door.", saved: false, read: false, note: "" },
-        { id: 6, monthNum: 6, month: "Jun", title: "Starter Villain", author: "John Scalzi", vibe: "Breezy Sci-Fi Comedy", pitch: "An ordinary guy inherits his estranged uncle's supervillain lair, complete with unionized dolphins and talking cats.", saved: false, read: false, note: "" },
-        { id: 7, monthNum: 7, month: "Jul", title: "84, Charing Cross Road", author: "Helene Hanff", vibe: "Epistolary Delight", pitch: "Real, sparkling letters between a witty New York writer and a polite London bookshop over twenty years.", saved: false, read: false, note: "" },
-        { id: 8, monthNum: 8, month: "Aug", title: "Remarkably Bright Creatures", author: "Shelby Van Pelt", vibe: "Warm & Witty", pitch: "A widow working the night shift at an aquarium forms an unlikely bond with a wonderfully grumpy giant Pacific octopus.", saved: false, read: false, note: "" },
-        { id: 9, monthNum: 9, month: "Sep", title: "Before the Coffee Gets Cold", author: "Toshikazu Kawaguchi", vibe: "Bittersweet Magical", pitch: "Inside a tiny Tokyo café, guests can briefly revisit the past—if they return before their coffee cools.", saved: false, read: false, note: "" },
-        { id: 10, monthNum: 10, month: "Oct", title: "The Guernsey Literary & Potato Peel Pie Society", author: "Mary Ann Shaffer & Annie Barrows", vibe: "Charming Historical", pitch: "Told in lively letters after WWII, a writer discovers an eccentric island book club born out of wartime survival.", saved: false, read: false, note: "" },
-        { id: 11, monthNum: 11, month: "Nov", title: "A Man Called Ove", author: "Fredrik Backman", vibe: "Heartwarming Comedy", pitch: "A curmudgeonly neighbor's quiet routines are joyfully upended by a boisterous young family moving in next door.", saved: false, read: false, note: "" },
-        { id: 12, monthNum: 12, month: "Dec", title: "Small Things Like These", author: "Claire Keegan", vibe: "Masterclass Novella", pitch: "Brief, luminous, and deeply humane—a coal merchant in 1985 Ireland faces a quiet moral choice on Christmas Eve.", saved: false, read: false, note: "" }
-      ];
-
-      function clone(obj) {
-        return JSON.parse(JSON.stringify(obj));
-      }
-
-      function createDefaultState() {
-        return {
-          activeTab: "colleen",
-          spotlightId: 1,
-          bookFilter: "all",
-          ebookFilter: "month",
-          pin: "1984",
-          contacts: { colleenEmail: "", colleenPhone: "" },
-          books: clone(DEFAULT_BOOKS),
-          ebooks: clone(DEFAULT_EBOOKS)
-        };
-      }
-
-      function loadState() {
-        try {
-          var raw = window.localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            var parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.books) && parsed.books.length === 12) {
-              state = parsed;
-              if (!Array.isArray(state.ebooks) || state.ebooks.length === 0) state.ebooks = clone(DEFAULT_EBOOKS);
-              if (!state.pin) state.pin = "1984";
-              if (!state.contacts) state.contacts = { colleenEmail: "", colleenPhone: "" };
-              return;
-            }
-          }
-        } catch (err) {}
-        state = memoryFallback || createDefaultState();
-      }
-
-      function saveState(skipCloud) {
-        memoryFallback = state;
-        try {
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (err) {
-          // Gracefully ignore restricted localStorage in sandboxed iframes
-        }
-        if (!skipCloud) {
-          scheduleCloudPush();
-        }
-      }
-
-      function getSyncUrl() {
-        try {
-          var saved = window.localStorage.getItem(SYNC_URL_KEY);
-          if (saved && saved.trim()) return saved.trim();
-        } catch (err) {}
-        return DEFAULT_SYNC_URL;
-      }
-
-      function setSyncStatus(text, styleClass) {
-        var badge = document.getElementById("sync-status-badge");
-        if (!badge) return;
-        badge.textContent = text;
-        badge.className = "badge " + (styleClass || "badge-genre");
-      }
-
-      function scheduleCloudPush() {
-        if (syncTimer) clearTimeout(syncTimer);
-        syncTimer = setTimeout(function () {
-          pushToCloud(false);
-        }, 600);
-      }
-
-      function pushToCloud(showMessage) {
-        var url = getSyncUrl();
-        if (!url) return;
-        setSyncStatus("Saving…", "badge-pending");
-        fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(state)
-        })
-          .then(function (res) {
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            setSyncStatus("Synced", "badge-confirmed");
-            if (showMessage) showToast("Pushed latest state to Google Sheet!");
-          })
-          .catch(function () {
-            setSyncStatus("Offline / Retry", "badge-deferred");
-            if (showMessage) showToast("Could not push to Google Sheet. Check URL & access.", true);
-          });
-      }
-
-      function pullFromCloud(showMessage) {
-        var url = getSyncUrl();
-        if (!url) return;
-        setSyncStatus("Syncing…", "badge-pending");
-        fetch(url + "?t=" + Date.now(), { method: "GET" })
-          .then(function (res) {
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            return res.json();
-          })
-          .then(function (parsed) {
-            if (parsed && Array.isArray(parsed.books) && parsed.books.length === 12) {
-              state = parsed;
-              if (!Array.isArray(state.ebooks) || state.ebooks.length === 0) {
-                state.ebooks = clone(DEFAULT_EBOOKS);
-              }
-              if (!state.pin) state.pin = "1984";
-              if (!state.contacts) state.contacts = { colleenEmail: "", colleenPhone: "" };
-              saveState(true);
-              renderColleenView();
-              renderEbooksView();
-              if (curatorUnlocked) renderCuratorView();
-              setSyncStatus("Synced", "badge-confirmed");
-              if (showMessage) showToast("Synced latest data from Google Sheet!");
-            } else {
-              setSyncStatus("Ready (Empty Sheet)", "badge-genre");
-              if (showMessage) showToast("Sheet is empty—click 'Push Local State' to initialize it.");
-            }
-          })
-          .catch(function () {
-            setSyncStatus("Sync Unavailable", "badge-deferred");
-            if (showMessage) showToast("Could not pull from Google Sheet. Check URL & access.", true);
-          });
-      }
-
-      function escapeHtml(str) {
-        return String(str == null ? "" : str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
-      }
-
-      /* ================= AUTOMATIC BOOK COVERS (Open Library) ================= */
-      var coverInFlight = {};
-
-      function getCoverCacheKey(title, author) {
-        return (String(title || "").trim().toLowerCase() + "|" + String(author || "").trim().toLowerCase());
-      }
-
-      function resolveCoverUrl(item, kind) {
-        if (item.coverUrl && item.coverUrl.trim()) return item.coverUrl.trim();
-        if (!state.coverCache) state.coverCache = {};
-        var key = getCoverCacheKey(item.title, item.author);
-        if (state.coverCache[key] && state.coverCache[key] !== "NONE") {
-          return state.coverCache[key];
-        }
-        return "";
-      }
-
-      function fetchCoverIfNeeded(item, kind) {
-        if (item.coverUrl && item.coverUrl.trim()) return;
-        if (!state.coverCache) state.coverCache = {};
-        var key = getCoverCacheKey(item.title, item.author);
-        if (state.coverCache[key]) return; // already cached (URL or "NONE")
-        if (coverInFlight[key]) return;
-        coverInFlight[key] = true;
-
-        var url = "https://openlibrary.org/search.json?title=" +
-          encodeURIComponent(item.title) +
-          "&author=" + encodeURIComponent(item.author) +
-          "&limit=1";
-
-        fetch(url)
-          .then(function (res) {
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            return res.json();
-          })
-          .then(function (data) {
-            var doc = data && data.docs && data.docs[0];
-            var coverId = doc && doc.cover_i;
-            if (coverId) {
-              state.coverCache[key] = "https://covers.openlibrary.org/b/id/" + coverId + "-L.jpg";
-              saveState(true);
-              if (kind === "ebook") {
-                renderEbooksView();
-              } else {
-                renderColleenView();
-              }
-            } else {
-              state.coverCache[key] = "NONE";
-              saveState(true);
-            }
-          })
-          .catch(function () {
-            // Silently keep fallback spine when offline
-          })
-          .finally(function () {
-            delete coverInFlight[key];
-          });
-      }
-
-      function renderCoverHtml(item, sizeClass, variantClass) {
-        var url = resolveCoverUrl(item, variantClass);
-        var cls = "cover-wrap " + sizeClass + (variantClass ? " " + variantClass : "");
-        var fallback =
-          '<div class="cover-fallback">' +
-            '<div class="cover-fallback-title">' + escapeHtml(item.title) + '</div>' +
-            '<div class="cover-fallback-author">' + escapeHtml(item.author) + '</div>' +
-          '</div>';
-        if (url) {
-          return '<div class="' + cls + '">' +
-            '<img src="' + escapeHtml(url) + '" alt="Cover of ' + escapeHtml(item.title) + '" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';" />' +
-            '<div class="cover-fallback" style="display:none;">' +
-              '<div class="cover-fallback-title">' + escapeHtml(item.title) + '</div>' +
-              '<div class="cover-fallback-author">' + escapeHtml(item.author) + '</div>' +
-            '</div>' +
-          '</div>';
-        }
-        return '<div class="' + cls + '">' + fallback + '</div>';
-      }
-
-      function showToast(msg, isWarn) {
-        var wrap = document.getElementById("toast-wrap");
-        var el = document.createElement("div");
-        el.className = "toast" + (isWarn ? " warn" : "");
-        el.textContent = msg;
-        wrap.appendChild(el);
-        setTimeout(function () {
-          if (el.parentNode) el.parentNode.removeChild(el);
-        }, 2800);
-      }
-
-      function copyToClipboard(text, successMsg) {
-        var ta = document.createElement("textarea");
-        ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.left = "-9999px";
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand("copy");
-          showToast(successMsg || "Copied to clipboard!");
-        } catch (e) {
-          showToast("Please copy manually from the text box.", true);
-        }
-        document.body.removeChild(ta);
-      }
-
-      function openModal(id) {
-        var el = document.getElementById(id);
-        if (el) el.classList.add("open");
-      }
-
-      function closeModal(id) {
-        var el = document.getElementById(id);
-        if (el) el.classList.remove("open");
-      }
-
-      function badgeClass(status) {
-        if (status === "Confirmed") return "badge-confirmed";
-        if (status === "Deferred") return "badge-deferred";
-        if (status === "Swapped") return "badge-swapped";
-        return "badge-pending";
-      }
-
-      function getSpotlightBook() {
-        var i;
-        for (i = 0; i < state.books.length; i++) {
-          if (state.books[i].id === state.spotlightId) return state.books[i];
-        }
-        return state.books[0];
-      }
-
-      function switchTab(tabName) {
-        if (tabName === "curator" && !curatorUnlocked) {
-          document.getElementById("pin-input").value = "";
-          document.getElementById("pin-error").classList.remove("show");
-          openModal("modal-pin");
-          setTimeout(function () { document.getElementById("pin-input").focus(); }, 60);
-          return;
-        }
-        state.activeTab = tabName;
-        saveState();
-
-        var views = ["colleen", "ebooks", "curator"];
-        views.forEach(function (v) {
-          var sec = document.getElementById("view-" + v);
-          if (sec) sec.classList.toggle("active", v === tabName);
-        });
-
-        var btns = document.querySelectorAll(".nav-btn[data-nav]");
-        btns.forEach(function (b) {
-          b.classList.toggle("active", b.getAttribute("data-nav") === tabName);
-        });
-
-        var curatorLabel = document.getElementById("curator-nav-label");
-        if (curatorLabel) {
-          curatorLabel.textContent = curatorUnlocked ? "Curator (Unlocked)" : "Curator (Locked)";
-        }
-
-        if (tabName === "colleen") renderColleenView();
-        if (tabName === "ebooks") renderEbooksView();
-        if (tabName === "curator") renderCuratorView();
-      }
-
-      /* ================= RENDER: COLLEEN'S VIEW ================= */
-      function renderColleenView() {
-        var spot = getSpotlightBook();
-        var isNF = spot.genre === "Nonfiction";
-        var isSeries = spot.seriesNote && spot.seriesNote.toLowerCase().indexOf("series") !== -1 || (spot.seriesNote && spot.seriesNote.toLowerCase().indexOf("trilogy") !== -1);
-        var spotHtml =
-          '<article class="spotlight">' +
-            '<div class="spotlight-spine' + (isNF ? ' nonfiction' : '') + '">' +
-              '<div>' +
-                '<div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.12em;opacity:0.85;margin-bottom:0.75rem;">' +
-                  'Next Box Up &bull; Month ' + spot.monthNum + ' (' + escapeHtml(spot.monthFull) + ')' +
-                '</div>' +
-                renderCoverHtml(spot, "cover-wrap-lg", isNF ? "nonfiction" : "") +
-                '<h2 style="text-align:center;">' + escapeHtml(spot.title) + '</h2>' +
-                '<div class="spotlight-author" style="text-align:center;">by ' + escapeHtml(spot.author) + '</div>' +
-              '</div>' +
-              '<div style="border-top:1px solid rgba(255,255,255,0.2);padding-top:0.85rem;font-size:0.82rem;opacity:0.9;text-align:center;">' +
-                escapeHtml(spot.genre) + ' &bull; ' + escapeHtml(spot.seriesNote) +
-              '</div>' +
-            '</div>' +
-            '<div class="spotlight-body">' +
-              '<div style="display:flex;flex-direction:column;gap:0.85rem;">' +
-                '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;">' +
-                  '<span class="badge ' + badgeClass(spot.status) + '">' + escapeHtml(spot.status) + '</span>' +
-                  (spot.alt ? '<span class="badge badge-genre">Alt: ' + escapeHtml(spot.alt) + '</span>' : '') +
-                '</div>' +
-                '<p style="font-size:0.98rem;line-height:1.58;color:var(--ink);">' + escapeHtml(spot.synopsis) + '</p>' +
-                (isSeries
-                  ? '<div style="background:var(--forest-soft);border:1px solid #C2D4C8;border-radius:var(--radius-sm);padding:0.7rem 0.95rem;font-size:0.84rem;color:var(--forest);"><strong>Completed Series:</strong> If you love this world, the rest of the series is available immediately—no cliffhangers!</div>'
-                  : '') +
-                '<div class="mystery-box">' +
-                  '<strong style="color:var(--terracotta);">Surprise Gift Pairing:</strong> Curated behind the scenes by Nate to match this book\'s world and keep your unboxing a surprise.' +
-                '</div>' +
-                (spot.note ? '<div class="note-box"><strong>Your note for Nate:</strong> ' + escapeHtml(spot.note) + '</div>' : '') +
-              '</div>' +
-              '<div class="action-row">' +
-                '<button type="button" class="btn btn-primary" data-action="confirm" data-id="' + spot.id + '">Confirm Selection</button>' +
-                '<button type="button" class="btn" data-action="swap" data-id="' + spot.id + '">Swap for Alternate</button>' +
-                '<button type="button" class="btn" data-action="defer" data-id="' + spot.id + '">Defer to Next Month</button>' +
-                '<button type="button" class="btn" data-action="note" data-id="' + spot.id + '">Add Note for Nate</button>' +
-              '</div>' +
-            '</div>' +
-          '</article>';
-        document.getElementById("spotlight-mount").innerHTML = spotHtml;
-
-        // Past Deliveries Archive (only books marked delivered, never future months)
-        var past = state.books.filter(function (b) {
-          return b.checks && b.checks.delivered && b.id !== spot.id;
-        });
-
-        var pastGrid = document.getElementById("past-deliveries-grid");
-        if (past.length === 0) {
-          pastGrid.innerHTML =
-            '<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--muted);padding:2rem 1rem;">' +
-              'Your first box is on the way! Past deliveries, ratings, and reading notes will appear here as each month arrives.' +
-            '</div>';
-          return;
-        }
-
-        pastGrid.innerHTML = past.map(function (b) {
-          var rating = b.rating || 0;
-          var stars = [1, 2, 3, 4, 5].map(function (s) {
-            return '<button type="button" data-action="rate" data-id="' + b.id + '" data-rating="' + s + '" style="background:none;border:none;cursor:pointer;font-size:1.1rem;color:' + (s <= rating ? 'var(--gold)' : 'var(--border)') + ';padding:0 1px;" title="Rate ' + s + ' star' + (s > 1 ? 's' : '') + '">★</button>';
-          }).join("");
-
-          return (
-            '<article class="book-card">' +
-              '<div>' +
-                '<div class="card-top">' +
-                  '<span class="month-label">Month ' + b.monthNum + ' &bull; ' + escapeHtml(b.monthFull) + '</span>' +
-                  '<span class="badge ' + (b.finished ? 'badge-confirmed' : 'badge-genre') + '">' + (b.finished ? 'Finished' : 'Delivered') + '</span>' +
-                '</div>' +
-                '<div class="card-with-cover">' +
-                  renderCoverHtml(b, "cover-wrap-sm", b.genre === "Nonfiction" ? "nonfiction" : "") +
-                  '<div class="card-with-cover-body">' +
-                    '<h3 class="card-title">' + escapeHtml(b.title) + '</h3>' +
-                    '<div class="card-author">by ' + escapeHtml(b.author) + '</div>' +
-                    '<p class="card-desc">' + escapeHtml(b.synopsis) + '</p>' +
-                  '</div>' +
-                '</div>' +
-                '<div class="card-meta">' + escapeHtml(b.genre) + ' &bull; ' + escapeHtml(b.seriesNote) + '</div>' +
-                '<div style="display:flex;align-items:center;gap:0.35rem;margin-top:0.65rem;">' +
-                  '<span style="font-size:0.76rem;color:var(--muted);">Rating:</span>' + stars +
-                '</div>' +
-                (b.note ? '<div class="note-box" style="margin-top:0.6rem;padding:0.45rem 0.65rem;font-size:0.78rem;"><strong>Note:</strong> ' + escapeHtml(b.note) + '</div>' : '') +
-              '</div>' +
-              '<div class="card-footer">' +
-                '<button type="button" class="btn btn-sm' + (b.finished ? ' btn-primary' : '') + '" data-action="finished" data-id="' + b.id + '">' +
-                  (b.finished ? '✓ Finished' : 'Mark Finished') +
-                '</button>' +
-                '<button type="button" class="btn btn-sm" data-action="note" data-id="' + b.id + '">Edit Note</button>' +
-              '</div>' +
-            '</article>'
-          );
-        }).join("");
-
-        fetchCoverIfNeeded(spot, "book");
-        past.forEach(function (b) { fetchCoverIfNeeded(b, "book"); });
-      }
-
-      /* ================= RENDER: EBOOK SHELF ================= */
-      function renderEbooksView() {
-        var pills = document.querySelectorAll("#ebook-filters .pill");
-        pills.forEach(function (p) {
-          p.classList.toggle("active", p.getAttribute("data-efilter") === state.ebookFilter);
-        });
-
-        var spotMonth = getSpotlightBook().monthNum;
-        var list;
-        if (state.ebookFilter === "saved") {
-          list = state.ebooks.filter(function (e) { return e.saved || e.read; });
-        } else {
-          list = state.ebooks.filter(function (e) { return e.monthNum === spotMonth; });
-        }
-
-        var grid = document.getElementById("ebooks-grid");
-        if (list.length === 0) {
-          grid.innerHTML =
-            '<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--muted);padding:2rem 1rem;">' +
-              'No saved or finished ebooks yet. Switch to <strong>This Month\'s Pairing</strong> to save a read to your Kindle list!' +
-            '</div>';
-          return;
-        }
-
-        grid.innerHTML = list.map(function (e) {
-          return (
-            '<article class="book-card">' +
-              '<div>' +
-                '<div class="card-top">' +
-                  '<span class="month-label">Month ' + e.monthNum + ' &bull; ' + escapeHtml(e.month) + '</span>' +
-                  '<span class="badge badge-genre">' + escapeHtml(e.vibe) + '</span>' +
-                '</div>' +
-                '<div class="card-with-cover">' +
-                  renderCoverHtml(e, "cover-wrap-sm", "ebook") +
-                  '<div class="card-with-cover-body">' +
-                    '<h3 class="card-title">' + escapeHtml(e.title) + '</h3>' +
-                    '<div class="card-author">by ' + escapeHtml(e.author) + '</div>' +
-                    '<p class="card-desc">' + escapeHtml(e.pitch) + '</p>' +
-                  '</div>' +
-                '</div>' +
-              '</div>' +
-              '<div style="display:flex;flex-direction:column;gap:0.55rem;border-top:1px solid var(--border);padding-top:0.8rem;">' +
-                '<div style="display:flex;gap:0.45rem;flex-wrap:wrap;">' +
-                  '<button type="button" class="btn btn-sm' + (e.saved ? ' btn-gold' : '') + '" data-eaction="save" data-id="' + e.id + '">' +
-                    (e.saved ? '★ Saved to Kindle List' : '☆ Save to Kindle List') +
-                  '</button>' +
-                  '<button type="button" class="btn btn-sm' + (e.read ? ' btn-primary' : '') + '" data-eaction="read" data-id="' + e.id + '">' +
-                    (e.read ? '✓ Read' : 'Mark Read') +
-                  '</button>' +
-                '</div>' +
-                '<input type="text" data-enote-id="' + e.id + '" value="' + escapeHtml(e.note || "") + '" placeholder="Quick note (auto-saves)..." style="width:100%;padding:0.4rem 0.65rem;border:1px solid var(--border);border-radius:8px;background:var(--bg);font-size:0.8rem;" />' +
-              '</div>' +
-            '</article>'
-          );
-        }).join("");
-
-        list.forEach(function (e) { fetchCoverIfNeeded(e, "ebook"); });
-      }
-
-      /* ================= RENDER: CURATOR VIEW ================= */
-      function populateCuratorSelects() {
-        var opts = state.books.map(function (b) {
-          return '<option value="' + b.id + '">Month ' + b.monthNum + ' (' + escapeHtml(b.month) + ') — ' + escapeHtml(b.title) + '</option>';
-        }).join("");
-
-        var cbMonth = document.getElementById("cb-month");
-        var remMonth = document.getElementById("rem-month");
-        var aiGiftMonth = document.getElementById("ai-gift-month");
-        var prevCb = cbMonth.value;
-        var prevRem = remMonth.value;
-        var prevAi = aiGiftMonth ? aiGiftMonth.value : "";
-        cbMonth.innerHTML = opts;
-        remMonth.innerHTML = opts;
-        if (aiGiftMonth) aiGiftMonth.innerHTML = opts;
-        if (prevCb) cbMonth.value = prevCb;
-        if (prevRem) remMonth.value = prevRem;
-        if (prevAi && aiGiftMonth) aiGiftMonth.value = prevAi;
-
-        var eOpts = state.ebooks.map(function (e) {
-          return '<option value="' + e.id + '">Month ' + e.monthNum + ' (' + escapeHtml(e.month) + ') — ' + escapeHtml(e.title) + '</option>';
-        }).join("");
-        var ceMonth = document.getElementById("ce-month");
-        var prevCe = ceMonth.value;
-        ceMonth.innerHTML = eOpts;
-        if (prevCe) ceMonth.value = prevCe;
-      }
-
-      function fillCuratorBookForm() {
-        var id = parseInt(document.getElementById("cb-month").value, 10) || 1;
-        var b = state.books.find(function (x) { return x.id === id; });
-        if (!b) return;
-        document.getElementById("cb-genre").value = b.genre;
-        document.getElementById("cb-title").value = b.title;
-        document.getElementById("cb-author").value = b.author;
-        document.getElementById("cb-series").value = b.seriesNote;
-        document.getElementById("cb-alt").value = b.alt || "";
-        document.getElementById("cb-synopsis").value = b.synopsis || "";
-        document.getElementById("cb-gift").value = b.gift || "";
-        var cbCover = document.getElementById("cb-cover");
-        if (cbCover) cbCover.value = b.coverUrl || "";
-      }
-
-      function fillCuratorEbookForm() {
-        var id = parseInt(document.getElementById("ce-month").value, 10) || 1;
-        var e = state.ebooks.find(function (x) { return x.id === id; });
-        if (!e) return;
-        document.getElementById("ce-title").value = e.title;
-        document.getElementById("ce-author").value = e.author;
-        document.getElementById("ce-vibe").value = e.vibe;
-        document.getElementById("ce-pitch").value = e.pitch;
-        var ceCover = document.getElementById("ce-cover");
-        if (ceCover) ceCover.value = e.coverUrl || "";
-      }
-
-      function fillCuratorEbookForm() {
-        var id = parseInt(document.getElementById("ce-month").value, 10) || 1;
-        var e = state.ebooks.find(function (x) { return x.id === id; });
-        if (!e) return;
-        document.getElementById("ce-title").value = e.title;
-        document.getElementById("ce-author").value = e.author;
-        document.getElementById("ce-vibe").value = e.vibe;
-        document.getElementById("ce-pitch").value = e.pitch;
-      }
-
-      function updateReminderMessage() {
-        var id = parseInt(document.getElementById("rem-month").value, 10) || 1;
-        var b = state.books.find(function (x) { return x.id === id; });
-        if (!b) return;
-        var urlEl = document.getElementById("rem-page-url");
-        var pageUrl = urlEl ? urlEl.value.trim() : "";
-        document.getElementById("rem-message").value =
-          "Hi Colleen! Your Month " + b.monthNum + " (" + b.monthFull + ") Reading Room pick is ready to review: \"" +
-          b.title + "\" by " + b.author + ". Let me know if you'd like to confirm, swap, or defer it!" +
-          (pageUrl ? "\n\nOpen your Reading Room: " + pageUrl : "");
-      }
-
-      function renderCuratorView() {
-        populateCuratorSelects();
-        fillCuratorBookForm();
-        fillCuratorEbookForm();
-        document.getElementById("rem-colleen-email").value = state.contacts.colleenEmail || "";
-        document.getElementById("rem-colleen-phone").value = state.contacts.colleenPhone || "";
-        var urlEl = document.getElementById("rem-page-url");
-        if (urlEl) {
-          var isHosted = window.location.protocol === "http:" || window.location.protocol === "https:";
-          urlEl.value = state.contacts.pageUrl || (isHosted ? window.location.href.split("?")[0] : "");
-        }
-        var syncInput = document.getElementById("sync-url-input");
-        if (syncInput) syncInput.value = getSyncUrl();
-        updateReminderMessage();
-
-        var checkDefs = [
-          { key: "ordered", label: "Book Ordered" },
-          { key: "received", label: "Book Received" },
-          { key: "gifts", label: "Gifts Sourced" },
-          { key: "wrapped", label: "Box Wrapped" },
-          { key: "delivered", label: "Delivered" }
-        ];
-
-        var container = document.getElementById("curator-checklists");
-        var spot = getSpotlightBook();
-        var queueEl = document.getElementById("curator-action-queue");
-        if (queueEl && spot) {
-          var queueMsg = "";
-          var queueStyle = "background:var(--gold-soft);border:1px solid #E6CE95;color:#543D0E;";
-          if (spot.status === "Confirmed" || spot.status === "Swapped") {
-            queueMsg = "<strong>Queued to Order (" + escapeHtml(spot.status) + "):</strong> Month " + spot.monthNum + " (" + escapeHtml(spot.monthFull) + ") — <em>" + escapeHtml(spot.title) + "</em> by " + escapeHtml(spot.author) + ". Proceed with ordering and gift prep!";
-            queueStyle = "background:var(--forest-soft);border:1px solid #C2D4C8;color:var(--forest);";
-          } else if (spot.status === "Deferred") {
-            queueMsg = "<strong>Action Needed (Deferred):</strong> Colleen deferred Month " + spot.monthNum + " (<em>" + escapeHtml(spot.title) + "</em>). Swap the title or click <em>Set as Next Box Up</em> on another month to queue the next box.";
-            queueStyle = "background:var(--terracotta-soft);border:1px solid #E6C1B1;color:#8A4326;";
-          } else {
-            queueMsg = "<strong>Queued Automatically (No Response Yet):</strong> Colleen hasn't confirmed, swapped, or deferred Month " + spot.monthNum + " (" + escapeHtml(spot.monthFull) + ") yet. Default pick <em>" + escapeHtml(spot.title) + "</em> is queued so you stay on schedule to prep the box.";
-          }
-          queueEl.innerHTML = '<div style="border-radius:var(--radius-sm);padding:0.85rem 1rem;margin-bottom:1rem;font-size:0.88rem;' + queueStyle + '">' + queueMsg + '</div>';
-        }
-
-        container.innerHTML = state.books.map(function (b) {
-          var c = b.checks || {};
-          var isNext = b.id === state.spotlightId;
-          return (
-            '<div class="checklist-card" style="' + (isNext ? 'border-color:var(--forest);box-shadow:0 0 0 1px var(--forest);' : '') + '">' +
-              '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:0.5rem;">' +
-                '<div>' +
-                  '<div class="month-label">Month ' + b.monthNum + ' &bull; ' + escapeHtml(b.monthFull) + (isNext ? ' &bull; <span style="color:var(--forest);">NEXT BOX UP</span>' : '') + '</div>' +
-                  '<h4 style="font-size:1.08rem;margin:0.1rem 0;">' + escapeHtml(b.title) + ' <span style="font-weight:400;font-style:italic;color:var(--muted);">by ' + escapeHtml(b.author) + '</span></h4>' +
-                  '<div style="font-size:0.83rem;color:#5A412F;margin-top:0.2rem;"><strong>Secret Gift Pairing:</strong> ' + escapeHtml(b.gift) + '</div>' +
-                  (b.note ? '<div style="font-size:0.8rem;color:var(--terracotta);margin-top:0.2rem;"><strong>Colleen\'s Note:</strong> ' + escapeHtml(b.note) + '</div>' : '') +
-                '</div>' +
-                '<div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">' +
-                  (isNext
-                    ? '<span class="badge badge-confirmed">Active in Colleen\'s View</span>'
-                    : '<button type="button" class="btn btn-sm btn-gold" data-set-next="' + b.id + '">Set as Next Box Up</button>') +
-                  '<span class="badge ' + badgeClass(b.status) + '">' + escapeHtml(b.status) + '</span>' +
-                '</div>' +
-              '</div>' +
-              '<div class="checklist-grid">' +
-                checkDefs.map(function (d) {
-                  var checked = !!c[d.key];
-                  return (
-                    '<label class="check-item' + (checked ? ' done' : '') + '">' +
-                      '<input type="checkbox" data-check-book="' + b.id + '" data-check-key="' + d.key + '"' + (checked ? ' checked' : '') + ' />' +
-                      '<span>' + escapeHtml(d.label) + '</span>' +
-                    '</label>'
-                  );
-                }).join("") +
-              '</div>' +
-            '</div>'
-          );
-        }).join("");
-      }
-
-      /* ================= NOTIFY HELPER ================= */
-      function openNotifyForBook(book) {
-        var msg =
-          "Hi Nate! Update on Month " + book.monthNum + " (" + book.monthFull + ") in Colleen's Reading Room:\n\n" +
-          "Status: " + book.status + "\n" +
-          "Book: \"" + book.title + "\" by " + book.author + "\n" +
-          (book.note ? "My note: " + book.note + "\n" : "") +
-          "\nCan't wait for the box!";
-        document.getElementById("notify-textarea").value = msg;
-        openModal("modal-notify");
-      }
-
-      /* ================= EVENT DELEGATION & BINDINGS ================= */
-      function bindEvents() {
-        // Header navigation
-        document.querySelectorAll(".nav-btn[data-nav]").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            switchTab(btn.getAttribute("data-nav"));
-          });
-        });
-
-        // Close modals
-        document.querySelectorAll("[data-close-modal]").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            closeModal(btn.getAttribute("data-close-modal"));
-          });
-        });
-
-        // Book filter pills
-        var bookFiltersEl = document.getElementById("book-filters");
-        if (bookFiltersEl) {
-          bookFiltersEl.addEventListener("click", function (e) {
-            var btn = e.target.closest("[data-filter]");
-            if (!btn) return;
-            state.bookFilter = btn.getAttribute("data-filter");
-            saveState();
-            renderColleenView();
-          });
-        }
-
-        // Ebook filter pills
-        var ebookFiltersEl = document.getElementById("ebook-filters");
-        if (ebookFiltersEl) {
-          ebookFiltersEl.addEventListener("click", function (e) {
-            var btn = e.target.closest("[data-efilter]");
-            if (!btn) return;
-            state.ebookFilter = btn.getAttribute("data-efilter");
-            saveState();
-            renderEbooksView();
-          });
-        }
-
-        // Colleen's View actions (Next Box Up & Past Deliveries)
-        document.getElementById("view-colleen").addEventListener("click", function (e) {
-          var btn = e.target.closest("[data-action]");
-          if (!btn) return;
-          var action = btn.getAttribute("data-action");
-          var id = parseInt(btn.getAttribute("data-id"), 10);
-          var book = state.books.find(function (b) { return b.id === id; });
-          if (!book) return;
-
-          if (action === "confirm") {
-            book.status = "Confirmed";
-            saveState();
-            renderColleenView();
-            showToast("Saved ✓ — Confirmed \"" + book.title + "\"!");
-          } else if (action === "swap") {
-            if (!book.alt) {
-              showToast("No alternate title listed—use Add Note to suggest one!", true);
-              return;
-            }
-            var parts = book.alt.split(" by ");
-            var oldPick = book.title + " by " + book.author;
-            book.title = parts[0].trim();
-            book.author = parts.length > 1 ? parts.slice(1).join(" by ").trim() : "TBD";
-            book.alt = oldPick;
-            book.coverUrl = "";
-            book.status = "Swapped";
-            saveState();
-            renderColleenView();
-            showToast("Saved ✓ — Swapped to \"" + book.title + "\"!");
-          } else if (action === "defer") {
-            book.status = "Deferred";
-            saveState();
-            renderColleenView();
-            showToast("Saved ✓ — Deferred \"" + book.title + "\" to next month.");
-          } else if (action === "note") {
-            document.getElementById("note-book-id").value = String(book.id);
-            document.getElementById("note-modal-month").textContent = "Month " + book.monthNum + " • " + book.monthFull;
-            document.getElementById("note-custom-title").value = "";
-            document.getElementById("note-text").value = book.note || "";
-            openModal("modal-note");
-          } else if (action === "finished") {
-            book.finished = !book.finished;
-            saveState();
-            renderColleenView();
-          } else if (action === "rate") {
-            var r = parseInt(btn.getAttribute("data-rating"), 10);
-            book.rating = book.rating === r ? 0 : r;
-            saveState();
-            renderColleenView();
-          }
-        });
-
-        // Ebook actions
-        document.getElementById("ebooks-grid").addEventListener("click", function (e) {
-          var btn = e.target.closest("[data-eaction]");
-          if (!btn) return;
-          var action = btn.getAttribute("data-eaction");
-          var id = parseInt(btn.getAttribute("data-id"), 10);
-          var eb = state.ebooks.find(function (x) { return x.id === id; });
-          if (!eb) return;
-          if (action === "save") {
-            eb.saved = !eb.saved;
-            showToast(eb.saved ? "Saved to Kindle List!" : "Removed from Kindle List.");
-          } else if (action === "read") {
-            eb.read = !eb.read;
-          }
-          saveState();
-          renderEbooksView();
-        });
-
-        document.getElementById("ebooks-grid").addEventListener("input", function (e) {
-          var idAttr = e.target.getAttribute("data-enote-id");
-          if (!idAttr) return;
-          var id = parseInt(idAttr, 10);
-          var eb = state.ebooks.find(function (x) { return x.id === id; });
-          if (!eb) return;
-          eb.note = e.target.value;
-          saveState();
-        });
-
-        // Note / Suggest modal submit
-        document.getElementById("note-form").addEventListener("submit", function (e) {
-          e.preventDefault();
-          var id = parseInt(document.getElementById("note-book-id").value, 10);
-          var book = state.books.find(function (b) { return b.id === id; });
-          if (!book) return;
-          var custom = document.getElementById("note-custom-title").value.trim();
-          var noteVal = document.getElementById("note-text").value.trim();
-          if (custom) {
-            book.note = (noteVal ? noteVal + " " : "") + "[Suggested swap: " + custom + "]";
-            book.status = "Swapped";
-          } else {
-            book.note = noteVal;
-          }
-          saveState();
-          closeModal("modal-note");
-          renderColleenView();
-          showToast("Note saved for Nate!");
-        });
-
-        // Notify modal buttons
-        document.getElementById("btn-notify-copy").addEventListener("click", function () {
-          copyToClipboard(document.getElementById("notify-textarea").value, "Message copied for Nate!");
-        });
-        document.getElementById("btn-notify-email").addEventListener("click", function () {
-          var body = document.getElementById("notify-textarea").value;
-          window.open("mailto:?subject=" + encodeURIComponent("Colleen's Reading Room Selection") + "&body=" + encodeURIComponent(body), "_self");
-        });
-        document.getElementById("btn-notify-sms").addEventListener("click", function () {
-          var body = document.getElementById("notify-textarea").value;
-          window.open("sms:?body=" + encodeURIComponent(body), "_self");
-        });
-
-        // PIN form
-        document.getElementById("pin-form").addEventListener("submit", function (e) {
-          e.preventDefault();
-          var entered = document.getElementById("pin-input").value.trim();
-          if (entered === (state.pin || "1984")) {
-            curatorUnlocked = true;
-            closeModal("modal-pin");
-            switchTab("curator");
-            showToast("Curator's Desk unlocked.");
-          } else {
-            document.getElementById("pin-error").classList.add("show");
-            document.getElementById("pin-input").value = "";
-            document.getElementById("pin-input").focus();
-          }
-        });
-
-        // Curator top bar
-        document.getElementById("btn-lock-curator").addEventListener("click", function () {
-          curatorUnlocked = false;
-          switchTab("colleen");
-          showToast("Curator View locked.");
-        });
-        document.getElementById("btn-change-pin").addEventListener("click", function () {
-          var np = document.getElementById("new-pin-input").value.trim();
-          if (np.length < 4) {
-            showToast("PIN must be at least 4 characters.", true);
-            return;
-          }
-          state.pin = np;
-          saveState();
-          document.getElementById("new-pin-input").value = "";
-          showToast("Curator PIN updated!");
-        });
-
-        // Curator Book form
-        document.getElementById("cb-month").addEventListener("change", fillCuratorBookForm);
-        document.getElementById("curator-book-form").addEventListener("submit", function (e) {
-          e.preventDefault();
-          var id = parseInt(document.getElementById("cb-month").value, 10);
-          var b = state.books.find(function (x) { return x.id === id; });
-          if (!b) return;
-          b.genre = document.getElementById("cb-genre").value;
-          b.title = document.getElementById("cb-title").value.trim();
-          b.author = document.getElementById("cb-author").value.trim();
-          b.seriesNote = document.getElementById("cb-series").value.trim();
-          b.alt = document.getElementById("cb-alt").value.trim();
-          b.synopsis = document.getElementById("cb-synopsis").value.trim();
-          b.gift = document.getElementById("cb-gift").value.trim();
-          var cbCover = document.getElementById("cb-cover");
-          b.coverUrl = cbCover ? cbCover.value.trim() : "";
-          saveState();
-          renderCuratorView();
-          showToast("Saved ✓ — Updated Month " + b.monthNum + " (" + b.month + ")!");
-        });
-
-        // Curator Ebook form
-        document.getElementById("ce-month").addEventListener("change", fillCuratorEbookForm);
-        document.getElementById("curator-ebook-form").addEventListener("submit", function (e) {
-          e.preventDefault();
-          var id = parseInt(document.getElementById("ce-month").value, 10);
-          var eb = state.ebooks.find(function (x) { return x.id === id; });
-          if (!eb) return;
-          eb.title = document.getElementById("ce-title").value.trim();
-          eb.author = document.getElementById("ce-author").value.trim();
-          eb.vibe = document.getElementById("ce-vibe").value.trim();
-          eb.pitch = document.getElementById("ce-pitch").value.trim();
-          var ceCover = document.getElementById("ce-cover");
-          eb.coverUrl = ceCover ? ceCover.value.trim() : "";
-          saveState();
-          renderCuratorView();
-          showToast("Saved ✓ — Updated " + eb.month + " ebook pick!");
-        });
-
-        // Curator Ebook form
-        document.getElementById("ce-month").addEventListener("change", fillCuratorEbookForm);
-        document.getElementById("curator-ebook-form").addEventListener("submit", function (e) {
-          e.preventDefault();
-          var id = parseInt(document.getElementById("ce-month").value, 10);
-          var eb = state.ebooks.find(function (x) { return x.id === id; });
-          if (!eb) return;
-          eb.title = document.getElementById("ce-title").value.trim();
-          eb.author = document.getElementById("ce-author").value.trim();
-          eb.vibe = document.getElementById("ce-vibe").value.trim();
-          eb.pitch = document.getElementById("ce-pitch").value.trim();
-          saveState();
-          renderCuratorView();
-          showToast("Updated " + eb.month + " ebook pick!");
-        });
-
-        // Curator Checklists
-        document.getElementById("curator-checklists").addEventListener("click", function (e) {
-          var nextBtn = e.target.closest("[data-set-next]");
-          if (!nextBtn) return;
-          state.spotlightId = parseInt(nextBtn.getAttribute("data-set-next"), 10);
-          saveState();
-          renderCuratorView();
-          showToast("Updated Colleen's Next Box Up!");
-        });
-        document.getElementById("curator-checklists").addEventListener("change", function (e) {
-          var bookId = e.target.getAttribute("data-check-book");
-          var key = e.target.getAttribute("data-check-key");
-          if (!bookId || !key) return;
-          var b = state.books.find(function (x) { return x.id === parseInt(bookId, 10); });
-          if (!b) return;
-          if (!b.checks) b.checks = {};
-          b.checks[key] = e.target.checked;
-          saveState();
-          renderCuratorView();
-        });
-
-        // Reminder Generator
-        document.getElementById("rem-month").addEventListener("change", updateReminderMessage);
-        document.getElementById("rem-colleen-email").addEventListener("input", function (e) {
-          state.contacts.colleenEmail = e.target.value.trim();
-          saveState();
-        });
-        document.getElementById("rem-colleen-phone").addEventListener("input", function (e) {
-          state.contacts.colleenPhone = e.target.value.trim();
-          saveState();
-        });
-        document.getElementById("rem-page-url").addEventListener("input", function (e) {
-          state.contacts.pageUrl = e.target.value.trim();
-          saveState();
-          updateReminderMessage();
-        });
-        document.getElementById("btn-rem-copy").addEventListener("click", function () {
-          copyToClipboard(document.getElementById("rem-message").value, "Reminder text copied!");
-        });
-        document.getElementById("btn-rem-email").addEventListener("click", function () {
-          var to = state.contacts.colleenEmail || "";
-          var body = document.getElementById("rem-message").value;
-          window.open("mailto:" + encodeURIComponent(to) + "?subject=" + encodeURIComponent("Colleen's Reading Room Reminder") + "&body=" + encodeURIComponent(body), "_self");
-        });
-        document.getElementById("btn-rem-sms").addEventListener("click", function () {
-          var phone = (state.contacts.colleenPhone || "").replace(/[^\d+]/g, "");
-          var body = document.getElementById("rem-message").value;
-          window.open("sms:" + phone + "?body=" + encodeURIComponent(body), "_self");
-        });
-        document.getElementById("btn-rem-ics").addEventListener("click", function () {
-          var id = parseInt(document.getElementById("rem-month").value, 10) || 1;
-          var b = state.books.find(function (x) { return x.id === id; });
-          if (!b) return;
-          var year = new Date().getFullYear();
-          var mm = String(b.monthNum).padStart(2, "0");
-          var dt = year + mm + "01T100000";
-          var ics = [
-            "BEGIN:VCALENDAR",
-            "VERSION:2.0",
-            "PRODID:-//Colleens Reading Room//EN",
-            "BEGIN:VEVENT",
-            "UID:reading-room-" + b.monthNum + "-" + year + "@local",
-            "DTSTAMP:" + dt + "Z",
-            "DTSTART:" + dt,
-            "DTEND:" + year + mm + "01T103000",
-            "SUMMARY:Reading Room: Confirm " + b.monthFull + " Book Pick",
-            "DESCRIPTION:Review " + b.title + " by " + b.author,
-            "END:VEVENT",
-            "END:VCALENDAR"
-          ].join("\r\n");
-          var blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement("a");
-          a.href = url;
-          a.download = "reading-room-" + b.month.toLowerCase() + ".ics";
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-          showToast("Downloaded .ics reminder for " + b.monthFull + "!");
-        });
-
-        // Escalation reminders for Nate (prep book + gift)
-        document.getElementById("btn-rem-nate-copy").addEventListener("click", function () {
-          var id = parseInt(document.getElementById("rem-month").value, 10) || 1;
-          var b = state.books.find(function (x) { return x.id === id; });
-          if (!b) return;
-          var msg = "Curator Escalation — Month " + b.monthNum + " (" + b.monthFull + ")\n" +
-            "Book: \"" + b.title + "\" by " + b.author + " (Status: " + b.status + ")\n" +
-            "Secret Gift Pairing: " + (b.gift || "TBD") + "\n" +
-            "Action: Order book & source gift items for this month's box.";
-          copyToClipboard(msg, "Nate escalation summary copied!");
-        });
-
-        document.getElementById("btn-rem-nate-ics").addEventListener("click", function () {
-          var id = parseInt(document.getElementById("rem-month").value, 10) || 1;
-          var b = state.books.find(function (x) { return x.id === id; });
-          if (!b) return;
-          var year = new Date().getFullYear();
-          var mm = String(b.monthNum).padStart(2, "0");
-          var dt = year + mm + "15T090000";
-          var ics = [
-            "BEGIN:VCALENDAR",
-            "VERSION:2.0",
-            "PRODID:-//Colleens Reading Room//EN",
-            "BEGIN:VEVENT",
-            "UID:nate-prep-" + b.monthNum + "-" + year + "@local",
-            "DTSTAMP:" + dt + "Z",
-            "DTSTART:" + dt,
-            "DTEND:" + year + mm + "15T093000",
-            "SUMMARY:Prep Colleen's " + b.monthFull + " Book & Gift Box",
-            "DESCRIPTION:Book: " + b.title + " by " + b.author + " | Gift: " + (b.gift || "TBD"),
-            "END:VEVENT",
-            "END:VCALENDAR"
-          ].join("\r\n");
-          var blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement("a");
-          a.href = url;
-          a.download = "nate-prep-" + b.month.toLowerCase() + ".ics";
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-          showToast("Downloaded Nate prep .ics for " + b.monthFull + "!");
-        });
-
-        // Gemini Gift Concierge
-        document.getElementById("btn-ai-gift").addEventListener("click", function () {
-          var id = parseInt(document.getElementById("ai-gift-month").value, 10) || 1;
-          var b = state.books.find(function (x) { return x.id === id; });
-          if (!b) return;
-          var extra = document.getElementById("ai-gift-budget").value.trim();
-          var out = document.getElementById("ai-gift-output");
-          var applyBtn = document.getElementById("btn-ai-gift-apply");
-          var btn = document.getElementById("btn-ai-gift");
-
-          out.style.display = "block";
-          out.textContent = "Thinking of bespoke gift pairings for \"" + b.title + "\"...";
-          btn.disabled = true;
-          applyBtn.style.display = "none";
-
-          var prompt =
-            "Suggest 3 thoughtful, cohesive, non-generic gift items (1 sensory item like tea/candle/chocolate, 1 functional reading companion, 1 small thematic touch) for a monthly book box featuring \"" +
-            b.title + "\" by " + b.author + " (" + b.genre + "). Synopsis: " + b.synopsis +
-            (extra ? " Preferences/budget: " + extra + "." : "") +
-            " Keep it concise (3 short bullet points) and ready to paste into a curator checklist.";
-
-          var apiKey = "";
-          var apiUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=" + apiKey;
-
-          fetch(apiUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
-              systemInstruction: {
-                parts: [{ text: "You are a refined, tasteful literary gift-box curator. Provide specific, elevated, non-cliche pairings." }]
-              }
-            })
-          })
-            .then(function (res) {
-              if (!res.ok) throw new Error("HTTP " + res.status);
-              return res.json();
-            })
-            .then(function (result) {
-              var text = result && result.candidates && result.candidates[0] &&
-                result.candidates[0].content && result.candidates[0].content.parts &&
-                result.candidates[0].content.parts[0] && result.candidates[0].content.parts[0].text;
-              if (!text) throw new Error("No suggestion returned");
-              lastAiGiftText = text.trim();
-              out.textContent = lastAiGiftText;
-              applyBtn.style.display = "inline-flex";
-            })
-            .catch(function () {
-              out.textContent = "Could not reach Gemini right now. You can still edit the Secret Gift Pairing manually in the form above.";
-            })
-            .finally(function () {
-              btn.disabled = false;
-            });
-        });
-
-        document.getElementById("btn-ai-gift-apply").addEventListener("click", function () {
-          if (!lastAiGiftText) return;
-          var id = parseInt(document.getElementById("ai-gift-month").value, 10) || 1;
-          var b = state.books.find(function (x) { return x.id === id; });
-          if (!b) return;
-          b.gift = lastAiGiftText.replace(/\n+/g, " ");
-          saveState();
-          renderCuratorView();
-          showToast("Saved Gemini gift pairing to Month " + b.monthNum + "!");
-        });
-
-        // Backup Export / Import / Reset
-        document.getElementById("btn-export-json").addEventListener("click", function () {
-          var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement("a");
-          a.href = url;
-          a.download = "colleens-reading-room-backup.json";
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-          showToast("Exported JSON backup!");
-        });
-
-        document.getElementById("input-import-json").addEventListener("change", function (e) {
-          var file = e.target.files[0];
-          if (!file) return;
-          var reader = new FileReader();
-          reader.onload = function (ev) {
-            try {
-              var parsed = JSON.parse(ev.target.result);
-              if (parsed && Array.isArray(parsed.books)) {
-                state = parsed;
-                saveState();
-                renderCuratorView();
-                showToast("Imported backup successfully!");
-              } else {
-                showToast("Invalid backup JSON file.", true);
-              }
-            } catch (err) {
-              showToast("Could not read JSON file.", true);
-            }
-          };
-          reader.readAsText(file);
-          e.target.value = "";
-        });
-
-        document.getElementById("btn-reset-all").addEventListener("click", function () {
-          state = createDefaultState();
-          saveState();
-          curatorUnlocked = true;
-          renderCuratorView();
-          showToast("Restored original 12-month plan.");
-        });
-
-        // Cloud Sync buttons
-        document.getElementById("btn-sync-save-url").addEventListener("click", function () {
-          var val = document.getElementById("sync-url-input").value.trim();
-          try {
-            window.localStorage.setItem(SYNC_URL_KEY, val);
-          } catch (err) {}
-          showToast("Sync URL saved!");
-          pullFromCloud(true);
-        });
-        document.getElementById("btn-sync-pull").addEventListener("click", function () {
-          pullFromCloud(true);
-        });
-        document.getElementById("btn-sync-push").addEventListener("click", function () {
-          pushToCloud(true);
-        });
-      }
-
-      document.addEventListener("DOMContentLoaded", function () {
-        loadState();
-        bindEvents();
-        switchTab("colleen");
-        pullFromCloud(false);
-      });
-    })();
-  </script>
-</body>
-</html>
+          title: "The Night Circus", author: "Erin Morgenstern",
+          isbn: "9780307744432",
+          coverUrl: "https://covers.openlibrary.org/b/isbn/9780307744432-L.jpg",
+          genre: "Fiction", seriesNote: "Back to Cozy • Standalone Fantasy",
+          alt: "The Starless Sea by Erin Morgenstern",
+          synopsis: "Inside a magical black-and-white circus that arrives without warning and opens only at night, two young illusionists are locked in an enchanting duel.",
+          gift: "Spiced hot chocolate mix, black-and-white
