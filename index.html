@@ -325,6 +325,104 @@
       background: #7E4833;
     }
 
+    /* Book Cover Art & Fallback Spine */
+    .cover-wrap {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--forest);
+      color: #FAF6F0;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .cover-wrap.nonfiction {
+      background: #7E4833;
+    }
+
+    .cover-wrap.ebook {
+      background: #3A4D46;
+    }
+
+    .cover-wrap-lg {
+      width: 100%;
+      max-width: 190px;
+      aspect-ratio: 2 / 3;
+      margin: 0 auto 1rem;
+    }
+
+    .cover-wrap-sm {
+      width: 72px;
+      height: 108px;
+      border-radius: 7px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+    }
+
+    .cover-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cover-fallback {
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 0.35rem;
+      width: 100%;
+      height: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: inherit;
+    }
+
+    .cover-fallback-title {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      line-height: 1.2;
+      color: #FFFFFF;
+    }
+
+    .cover-fallback-author {
+      font-family: var(--font-serif);
+      font-style: italic;
+      opacity: 0.88;
+      color: #FAF6F0;
+    }
+
+    .cover-wrap-lg .cover-fallback-title {
+      font-size: 1.05rem;
+    }
+
+    .cover-wrap-lg .cover-fallback-author {
+      font-size: 0.82rem;
+    }
+
+    .cover-wrap-sm .cover-fallback-title {
+      font-size: 0.65rem;
+    }
+
+    .cover-wrap-sm .cover-fallback-author {
+      font-size: 0.56rem;
+    }
+
+    .card-with-cover {
+      display: flex;
+      gap: 0.85rem;
+      align-items: flex-start;
+    }
+
+    .card-with-cover-body {
+      flex: 1;
+      min-width: 0;
+    }
+
     .spotlight-spine h2 {
       color: #FFFFFF;
       font-size: 1.9rem;
@@ -825,6 +923,10 @@
               <label for="cb-gift">Secret Gift Pairing (Curator-only)</label>
               <textarea id="cb-gift" rows="2"></textarea>
             </div>
+            <div class="field">
+              <label for="cb-cover">Cover Image URL Override (optional)</label>
+              <input type="url" id="cb-cover" placeholder="Leave blank for automatic Open Library cover" />
+            </div>
             <div>
               <button type="submit" class="btn btn-primary">Save Month Update</button>
             </div>
@@ -924,6 +1026,10 @@
               <div class="field">
                 <label for="ce-pitch">Short Pitch</label>
                 <textarea id="ce-pitch" rows="2"></textarea>
+              </div>
+              <div class="field">
+                <label for="ce-cover">Cover Image URL Override (optional)</label>
+                <input type="url" id="ce-cover" placeholder="Leave blank for automatic Open Library cover" />
               </div>
               <div>
                 <button type="submit" class="btn btn-primary btn-sm">Save Ebook Pick</button>
@@ -1205,20 +1311,20 @@
         },
         {
           id: 10, monthNum: 10, month: "Oct", monthFull: "October",
-          title: "Four Thousand Weeks", author: "Oliver Burkeman",
-          genre: "Nonfiction", seriesNote: "Human Condition",
-          alt: "The Feather Thief by Kirk Wallace Johnson",
-          synopsis: "A witty, freeing philosophical look at finite human time—and why stopping the chase for perfection makes life richer.",
-          gift: "Minimalist 15-minute desktop hourglass, autumn-spiced tea.",
+          title: "The Feather Thief", author: "Kirk Wallace Johnson",
+          genre: "Nonfiction", seriesNote: "Unique True Story & Hidden History",
+          alt: "Four Thousand Weeks by Oliver Burkeman",
+          synopsis: "A bizarre, gripping true-crime mystery about Victorian fly-tying obsession and an audacious heist at London's Natural History Museum.",
+          gift: "Minimalist 15-minute desktop hourglass, autumn-spiced tea, botanical notebook.",
           status: "Pending", note: "",
           checks: { ordered: false, received: false, gifts: false, wrapped: false, delivered: false }
         },
         {
           id: 11, monthNum: 11, month: "Nov", monthFull: "November",
-          title: "The Goblin Emperor", author: "Katherine Addison",
-          genre: "Fiction", seriesNote: "Standalone + Completed Companion Trilogy",
-          alt: "The City & The City by China Miéville",
-          synopsis: "The youngest, ignored half-goblin son unexpectedly inherits an imperial throne—and navigates court intrigue with empathy.",
+          title: "The City & The City", author: "China Miéville",
+          genre: "Fiction", seriesNote: "Standalone (Hugo & World Fantasy winner)",
+          alt: "The Goblin Emperor by Katherine Addison",
+          synopsis: "A noir detective story set in two overlapping cities occupying the same physical space—where citizens are trained from birth to 'unsee' each other.",
           gift: "Spiced apple cider mix, cinnamon biscuits, leather-bound reading log.",
           status: "Pending", note: "",
           checks: { ordered: false, received: false, gifts: false, wrapped: false, delivered: false }
@@ -1381,6 +1487,85 @@
           .replace(/'/g, "&#39;");
       }
 
+      /* ================= AUTOMATIC BOOK COVERS (Open Library) ================= */
+      var coverInFlight = {};
+
+      function getCoverCacheKey(title, author) {
+        return (String(title || "").trim().toLowerCase() + "|" + String(author || "").trim().toLowerCase());
+      }
+
+      function resolveCoverUrl(item, kind) {
+        if (item.coverUrl && item.coverUrl.trim()) return item.coverUrl.trim();
+        if (!state.coverCache) state.coverCache = {};
+        var key = getCoverCacheKey(item.title, item.author);
+        if (state.coverCache[key] && state.coverCache[key] !== "NONE") {
+          return state.coverCache[key];
+        }
+        return "";
+      }
+
+      function fetchCoverIfNeeded(item, kind) {
+        if (item.coverUrl && item.coverUrl.trim()) return;
+        if (!state.coverCache) state.coverCache = {};
+        var key = getCoverCacheKey(item.title, item.author);
+        if (state.coverCache[key]) return; // already cached (URL or "NONE")
+        if (coverInFlight[key]) return;
+        coverInFlight[key] = true;
+
+        var url = "https://openlibrary.org/search.json?title=" +
+          encodeURIComponent(item.title) +
+          "&author=" + encodeURIComponent(item.author) +
+          "&limit=1";
+
+        fetch(url)
+          .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            var doc = data && data.docs && data.docs[0];
+            var coverId = doc && doc.cover_i;
+            if (coverId) {
+              state.coverCache[key] = "https://covers.openlibrary.org/b/id/" + coverId + "-L.jpg";
+              saveState(true);
+              if (kind === "ebook") {
+                renderEbooksView();
+              } else {
+                renderColleenView();
+              }
+            } else {
+              state.coverCache[key] = "NONE";
+              saveState(true);
+            }
+          })
+          .catch(function () {
+            // Silently keep fallback spine when offline
+          })
+          .finally(function () {
+            delete coverInFlight[key];
+          });
+      }
+
+      function renderCoverHtml(item, sizeClass, variantClass) {
+        var url = resolveCoverUrl(item, variantClass);
+        var cls = "cover-wrap " + sizeClass + (variantClass ? " " + variantClass : "");
+        var fallback =
+          '<div class="cover-fallback">' +
+            '<div class="cover-fallback-title">' + escapeHtml(item.title) + '</div>' +
+            '<div class="cover-fallback-author">' + escapeHtml(item.author) + '</div>' +
+          '</div>';
+        if (url) {
+          return '<div class="' + cls + '">' +
+            '<img src="' + escapeHtml(url) + '" alt="Cover of ' + escapeHtml(item.title) + '" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';" />' +
+            '<div class="cover-fallback" style="display:none;">' +
+              '<div class="cover-fallback-title">' + escapeHtml(item.title) + '</div>' +
+              '<div class="cover-fallback-author">' + escapeHtml(item.author) + '</div>' +
+            '</div>' +
+          '</div>';
+        }
+        return '<div class="' + cls + '">' + fallback + '</div>';
+      }
+
       function showToast(msg, isWarn) {
         var wrap = document.getElementById("toast-wrap");
         var el = document.createElement("div");
@@ -1477,10 +1662,11 @@
                 '<div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.12em;opacity:0.85;margin-bottom:0.75rem;">' +
                   'Next Box Up &bull; Month ' + spot.monthNum + ' (' + escapeHtml(spot.monthFull) + ')' +
                 '</div>' +
-                '<h2>' + escapeHtml(spot.title) + '</h2>' +
-                '<div class="spotlight-author">by ' + escapeHtml(spot.author) + '</div>' +
+                renderCoverHtml(spot, "cover-wrap-lg", isNF ? "nonfiction" : "") +
+                '<h2 style="text-align:center;">' + escapeHtml(spot.title) + '</h2>' +
+                '<div class="spotlight-author" style="text-align:center;">by ' + escapeHtml(spot.author) + '</div>' +
               '</div>' +
-              '<div style="border-top:1px solid rgba(255,255,255,0.2);padding-top:0.85rem;font-size:0.82rem;opacity:0.9;">' +
+              '<div style="border-top:1px solid rgba(255,255,255,0.2);padding-top:0.85rem;font-size:0.82rem;opacity:0.9;text-align:center;">' +
                 escapeHtml(spot.genre) + ' &bull; ' + escapeHtml(spot.seriesNote) +
               '</div>' +
             '</div>' +
@@ -1536,9 +1722,14 @@
                   '<span class="month-label">Month ' + b.monthNum + ' &bull; ' + escapeHtml(b.monthFull) + '</span>' +
                   '<span class="badge ' + (b.finished ? 'badge-confirmed' : 'badge-genre') + '">' + (b.finished ? 'Finished' : 'Delivered') + '</span>' +
                 '</div>' +
-                '<h3 class="card-title">' + escapeHtml(b.title) + '</h3>' +
-                '<div class="card-author">by ' + escapeHtml(b.author) + '</div>' +
-                '<p class="card-desc">' + escapeHtml(b.synopsis) + '</p>' +
+                '<div class="card-with-cover">' +
+                  renderCoverHtml(b, "cover-wrap-sm", b.genre === "Nonfiction" ? "nonfiction" : "") +
+                  '<div class="card-with-cover-body">' +
+                    '<h3 class="card-title">' + escapeHtml(b.title) + '</h3>' +
+                    '<div class="card-author">by ' + escapeHtml(b.author) + '</div>' +
+                    '<p class="card-desc">' + escapeHtml(b.synopsis) + '</p>' +
+                  '</div>' +
+                '</div>' +
                 '<div class="card-meta">' + escapeHtml(b.genre) + ' &bull; ' + escapeHtml(b.seriesNote) + '</div>' +
                 '<div style="display:flex;align-items:center;gap:0.35rem;margin-top:0.65rem;">' +
                   '<span style="font-size:0.76rem;color:var(--muted);">Rating:</span>' + stars +
@@ -1554,6 +1745,9 @@
             '</article>'
           );
         }).join("");
+
+        fetchCoverIfNeeded(spot, "book");
+        past.forEach(function (b) { fetchCoverIfNeeded(b, "book"); });
       }
 
       /* ================= RENDER: EBOOK SHELF ================= */
@@ -1588,9 +1782,14 @@
                   '<span class="month-label">Month ' + e.monthNum + ' &bull; ' + escapeHtml(e.month) + '</span>' +
                   '<span class="badge badge-genre">' + escapeHtml(e.vibe) + '</span>' +
                 '</div>' +
-                '<h3 class="card-title">' + escapeHtml(e.title) + '</h3>' +
-                '<div class="card-author">by ' + escapeHtml(e.author) + '</div>' +
-                '<p class="card-desc">' + escapeHtml(e.pitch) + '</p>' +
+                '<div class="card-with-cover">' +
+                  renderCoverHtml(e, "cover-wrap-sm", "ebook") +
+                  '<div class="card-with-cover-body">' +
+                    '<h3 class="card-title">' + escapeHtml(e.title) + '</h3>' +
+                    '<div class="card-author">by ' + escapeHtml(e.author) + '</div>' +
+                    '<p class="card-desc">' + escapeHtml(e.pitch) + '</p>' +
+                  '</div>' +
+                '</div>' +
               '</div>' +
               '<div style="display:flex;flex-direction:column;gap:0.55rem;border-top:1px solid var(--border);padding-top:0.8rem;">' +
                 '<div style="display:flex;gap:0.45rem;flex-wrap:wrap;">' +
@@ -1606,6 +1805,8 @@
             '</article>'
           );
         }).join("");
+
+        list.forEach(function (e) { fetchCoverIfNeeded(e, "ebook"); });
       }
 
       /* ================= RENDER: CURATOR VIEW ================= */
@@ -1647,6 +1848,20 @@
         document.getElementById("cb-alt").value = b.alt || "";
         document.getElementById("cb-synopsis").value = b.synopsis || "";
         document.getElementById("cb-gift").value = b.gift || "";
+        var cbCover = document.getElementById("cb-cover");
+        if (cbCover) cbCover.value = b.coverUrl || "";
+      }
+
+      function fillCuratorEbookForm() {
+        var id = parseInt(document.getElementById("ce-month").value, 10) || 1;
+        var e = state.ebooks.find(function (x) { return x.id === id; });
+        if (!e) return;
+        document.getElementById("ce-title").value = e.title;
+        document.getElementById("ce-author").value = e.author;
+        document.getElementById("ce-vibe").value = e.vibe;
+        document.getElementById("ce-pitch").value = e.pitch;
+        var ceCover = document.getElementById("ce-cover");
+        if (ceCover) ceCover.value = e.coverUrl || "";
       }
 
       function fillCuratorEbookForm() {
@@ -1812,7 +2027,7 @@
             book.status = "Confirmed";
             saveState();
             renderColleenView();
-            showToast("Confirmed \"" + book.title + "\"!");
+            showToast("Saved ✓ — Confirmed \"" + book.title + "\"!");
           } else if (action === "swap") {
             if (!book.alt) {
               showToast("No alternate title listed—use Add Note to suggest one!", true);
@@ -1823,15 +2038,16 @@
             book.title = parts[0].trim();
             book.author = parts.length > 1 ? parts.slice(1).join(" by ").trim() : "TBD";
             book.alt = oldPick;
+            book.coverUrl = "";
             book.status = "Swapped";
             saveState();
             renderColleenView();
-            showToast("Swapped to \"" + book.title + "\"!");
+            showToast("Saved ✓ — Swapped to \"" + book.title + "\"!");
           } else if (action === "defer") {
             book.status = "Deferred";
             saveState();
             renderColleenView();
-            showToast("Deferred \"" + book.title + "\" to next month.");
+            showToast("Saved ✓ — Deferred \"" + book.title + "\" to next month.");
           } else if (action === "note") {
             document.getElementById("note-book-id").value = String(book.id);
             document.getElementById("note-modal-month").textContent = "Month " + book.monthNum + " • " + book.monthFull;
@@ -1959,9 +2175,29 @@
           b.alt = document.getElementById("cb-alt").value.trim();
           b.synopsis = document.getElementById("cb-synopsis").value.trim();
           b.gift = document.getElementById("cb-gift").value.trim();
+          var cbCover = document.getElementById("cb-cover");
+          b.coverUrl = cbCover ? cbCover.value.trim() : "";
           saveState();
           renderCuratorView();
-          showToast("Updated Month " + b.monthNum + " (" + b.month + ")!");
+          showToast("Saved ✓ — Updated Month " + b.monthNum + " (" + b.month + ")!");
+        });
+
+        // Curator Ebook form
+        document.getElementById("ce-month").addEventListener("change", fillCuratorEbookForm);
+        document.getElementById("curator-ebook-form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var id = parseInt(document.getElementById("ce-month").value, 10);
+          var eb = state.ebooks.find(function (x) { return x.id === id; });
+          if (!eb) return;
+          eb.title = document.getElementById("ce-title").value.trim();
+          eb.author = document.getElementById("ce-author").value.trim();
+          eb.vibe = document.getElementById("ce-vibe").value.trim();
+          eb.pitch = document.getElementById("ce-pitch").value.trim();
+          var ceCover = document.getElementById("ce-cover");
+          eb.coverUrl = ceCover ? ceCover.value.trim() : "";
+          saveState();
+          renderCuratorView();
+          showToast("Saved ✓ — Updated " + eb.month + " ebook pick!");
         });
 
         // Curator Ebook form
