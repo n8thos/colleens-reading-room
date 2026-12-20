@@ -214,11 +214,6 @@
       background: var(--surface-alt);
     }
 
-    .btn:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-
     .btn-primary {
       background: var(--forest);
       border-color: var(--forest);
@@ -330,6 +325,30 @@
       background: #7E4833;
     }
 
+    .spotlight-spine.historical {
+      background: #4E5B4C;
+    }
+
+    .spotlight-spine.fantasy {
+      background: #3F3A47;
+    }
+
+    .spotlight-spine.scifi {
+      background: #2D4253;
+    }
+
+    .spotlight-spine.mystery {
+      background: #3B3E52;
+    }
+
+    .spotlight-spine.thriller {
+      background: #2E3338;
+    }
+
+    .spotlight-spine.comedy {
+      background: #8C6A28;
+    }
+
     /* Book Cover Art & Fallback Spine */
     .cover-wrap {
       position: relative;
@@ -347,6 +366,30 @@
 
     .cover-wrap.nonfiction {
       background: #7E4833;
+    }
+
+    .cover-wrap.historical {
+      background: #4E5B4C;
+    }
+
+    .cover-wrap.fantasy {
+      background: #3F3A47;
+    }
+
+    .cover-wrap.scifi {
+      background: #2D4253;
+    }
+
+    .cover-wrap.mystery {
+      background: #3B3E52;
+    }
+
+    .cover-wrap.thriller {
+      background: #2E3338;
+    }
+
+    .cover-wrap.comedy {
+      background: #8C6A28;
     }
 
     .cover-wrap.ebook {
@@ -466,6 +509,36 @@
       padding: 0.7rem 0.95rem;
       font-size: 0.85rem;
       color: #543D0E;
+    }
+
+    .review-quote {
+      border-left: 3px solid var(--gold);
+      background: var(--bg);
+      padding: 0.65rem 0.9rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 0.86rem;
+      color: #3D3731;
+      line-height: 1.45;
+    }
+
+    .review-quote cite {
+      display: block;
+      margin-top: 0.3rem;
+      font-family: var(--font-sans);
+      font-style: normal;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .review-quote-sm {
+      margin-top: 0.6rem;
+      padding: 0.45rem 0.7rem;
+      font-size: 0.78rem;
     }
 
     .action-row {
@@ -884,7 +957,7 @@
 
       <nav class="nav-tabs" aria-label="Primary navigation">
         <button type="button" class="nav-btn active" data-nav="colleen">Colleen's View</button>
-        <button type="button" class="nav-btn" data-nav="ebooks">Ebook Shelf</button>
+        <button type="button" class="nav-btn" data-nav="ebooks">eBook Shelf</button>
         <button type="button" class="nav-btn" data-nav="curator" id="nav-curator-btn">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
@@ -910,15 +983,16 @@
 
       <div class="section-header">
         <div>
-          <div class="eyebrow">Reading Archive</div>
-          <h2 class="section-title">Past Deliveries</h2>
+          <div class="eyebrow">Reading Archive &amp; Roadmap</div>
+          <h2 class="section-title">Past Deliveries &amp; Upcoming Months</h2>
           <p style="font-size:0.86rem;color:var(--muted);margin-top:0.2rem;">
-            Books you have already received—rate them, mark them finished, or jot down a quick thought.
+            Books you have already received—rate them, mark them finished, or jot down a quick thought. Below, peek at the planned genre vibe for the remaining months (titles stay a surprise!).
           </p>
         </div>
       </div>
 
       <div id="past-deliveries-grid" class="card-grid"></div>
+      <div id="upcoming-roadmap-mount" style="margin-top:1.75rem;"></div>
     </section>
 
     <!-- ==================== VIEW 2: EBOOK SHELF ==================== -->
@@ -926,7 +1000,7 @@
       <div class="section-header" style="margin-top:0;">
         <div>
           <div class="eyebrow">Between Deliveries</div>
-          <h2 class="section-title">Ebook Shelf</h2>
+          <h2 class="section-title">eBook Shelf</h2>
           <p style="font-size:0.88rem;color:var(--muted);margin-top:0.25rem;">
             Lighter, witty, sophisticated reads paired for the days between monthly boxes.
           </p>
@@ -965,7 +1039,6 @@
           </div>
           <div class="action-row" style="align-items:center;">
             <span class="badge badge-genre" id="bulk-dirty-badge">All changes saved</span>
-            <button type="button" class="btn btn-sm" id="btn-bulk-load-defaults">Load New Seasonal Arc</button>
             <button type="button" class="btn btn-sm" id="btn-bulk-discard">Discard</button>
             <button type="button" class="btn btn-sm btn-primary" id="btn-bulk-save">Save All &amp; Push to Sheet</button>
           </div>
@@ -1001,10 +1074,20 @@
                 <select id="cb-month"></select>
               </div>
               <div class="field">
-                <label for="cb-genre">Genre</label>
+                <label for="cb-genre">Sub-Genre</label>
                 <select id="cb-genre">
-                  <option value="Fiction">Fiction</option>
-                  <option value="Nonfiction">Nonfiction</option>
+                  <option value="Court / Cozy Fantasy">✨ Court / Cozy Fantasy</option>
+                  <option value="Historical Fiction">🏛️ Historical Fiction</option>
+                  <option value="Nature & Science Nonfiction">🌿 Nature & Science Nonfiction</option>
+                  <option value="Epic / Speculative Fantasy">🌋 Epic / Speculative Fantasy</option>
+                  <option value="Sci-Fi Adventure">🚀 Sci-Fi Adventure</option>
+                  <option value="History & Society">📜 History & Society</option>
+                  <option value="Historical Survival / Maritime">🧭 Historical Survival / Maritime</option>
+                  <option value="Literary Fiction">🖋️ Literary Fiction</option>
+                  <option value="Mystery / Magical Realism">🕯️ Mystery / Magical Realism</option>
+                  <option value="Investigative Nonfiction">🔍 Investigative Nonfiction</option>
+                  <option value="Thriller / Suspense">⚡ Thriller / Suspense</option>
+                  <option value="Comedy / Satire">😄 Comedy / Satire</option>
                 </select>
               </div>
             </div>
@@ -1111,10 +1194,10 @@
             </div>
           </div>
 
-          <!-- Manage Ebook Shelf -->
+          <!-- Manage eBook Shelf -->
           <div class="panel">
-            <h3 class="panel-title">Manage Ebook Shelf</h3>
-            <p class="panel-sub">Update any month's lighter ebook recommendation.</p>
+            <h3 class="panel-title">Manage eBook Shelf</h3>
+            <p class="panel-sub">Update any month's lighter eBook recommendation.</p>
             <form id="curator-ebook-form" class="form-grid">
               <div class="field">
                 <label for="ce-month">Month</label>
@@ -1133,6 +1216,10 @@
               <div class="field">
                 <label for="ce-vibe">Vibe Tag</label>
                 <input type="text" id="ce-vibe" placeholder="e.g., Witty Sci-Fi Novella" />
+              </div>
+              <div class="field">
+                <label for="ce-alt">Alternate Title (e.g., Title by Author)</label>
+                <input type="text" id="ce-alt" placeholder="Optional alternate ebook recommendation" />
               </div>
               <div class="field">
                 <label for="ce-pitch">Short Pitch</label>
@@ -1278,6 +1365,47 @@
       var lastAiGiftText = "";
       var bulkDraft = null;
 
+      var SUBGENRE_META = {
+        "Court / Cozy Fantasy": { icon: "✨", variant: "" },
+        "Historical Fiction": { icon: "🏛️", variant: "historical" },
+        "Nature & Science Nonfiction": { icon: "🌿", variant: "nonfiction" },
+        "Epic / Speculative Fantasy": { icon: "🌋", variant: "fantasy" },
+        "Sci-Fi Adventure": { icon: "🚀", variant: "scifi" },
+        "History & Society": { icon: "📜", variant: "nonfiction" },
+        "Historical Survival / Maritime": { icon: "🧭", variant: "scifi" },
+        "Literary Fiction": { icon: "🖋️", variant: "" },
+        "Mystery / Magical Realism": { icon: "🕯️", variant: "mystery" },
+        "Investigative Nonfiction": { icon: "🔍", variant: "nonfiction" },
+        "Thriller / Suspense": { icon: "⚡", variant: "thriller" },
+        "Comedy / Satire": { icon: "😄", variant: "comedy" },
+        "Fiction": { icon: "📖", variant: "" },
+        "Nonfiction": { icon: "📚", variant: "nonfiction" }
+      };
+
+      var SUBGENRE_LIST = [
+        "Court / Cozy Fantasy",
+        "Historical Fiction",
+        "Nature & Science Nonfiction",
+        "Epic / Speculative Fantasy",
+        "Sci-Fi Adventure",
+        "History & Society",
+        "Historical Survival / Maritime",
+        "Literary Fiction",
+        "Mystery / Magical Realism",
+        "Investigative Nonfiction",
+        "Thriller / Suspense",
+        "Comedy / Satire"
+      ];
+
+      function getGenreIcon(genre) {
+        var meta = SUBGENRE_META[genre];
+        return meta ? meta.icon : "📖";
+      }
+
+      function getGenreLabel(genre) {
+        return getGenreIcon(genre) + " " + (genre || "Fiction");
+      }
+
       /* Finalized 12-Month Seasonal Arc */
       var DEFAULT_BOOKS = [
         {
@@ -1285,11 +1413,13 @@
           title: "The Goblin Emperor", author: "Katherine Addison",
           isbn: "9781250303790",
           coverUrl: "https://covers.openlibrary.org/b/isbn/9781250303790-L.jpg",
-          genre: "Fiction", seriesNote: "Cozy Winter • Standalone (optional companions)",
-          alt: "A Gentleman in Moscow by Amor Towles",
+          genre: "Court / Cozy Fantasy", seriesNote: "Cozy Winter • Standalone (optional companions)",
+          alt: "The Bear and the Nightingale by Katherine Arden",
           synopsis: "When tragedy unexpectedly places the overlooked, half-goblin youngest son on the Elflands throne, he navigates court intrigue with quiet kindness and grit.",
+          reviewQuote: "A thoroughly charming, deeply humane fantasy that proves kindness can be as compelling as any sword.",
+          reviewSource: "Kirkus Reviews",
           gift: "Handcrafted stoneware tea mug, honey-chamomile loose leaf tea, crisp shortbread biscuits.",
-          status: "Pending", note: "",
+          status: "Pending", note: "", giftNeedsReview: false,
           checks: { ordered: false, received: false, gifts: false, wrapped: false, delivered: false }
         },
         {
@@ -1297,11 +1427,13 @@
           title: "A Gentleman in Moscow", author: "Amor Towles",
           isbn: "9780670026197",
           coverUrl: "https://covers.openlibrary.org/b/isbn/9780670026197-L.jpg",
-          genre: "Fiction", seriesNote: "Cozy & Reflective • Standalone Literary",
+          genre: "Historical Fiction", seriesNote: "Cozy & Reflective • Standalone Literary",
           alt: "The Remains of the Day by Kazuo Ishiguro",
           synopsis: "Sentenced to house arrest inside a grand Moscow hotel in 1922, a witty aristocrat builds a rich, luminous life across decades.",
+          reviewQuote: "Charming, witty, and thoroughly engaging—a masterclass in character and civilized defiance.",
+          reviewSource: "The New York Times Book Review",
           gift: "Small-batch cocktail bitters, dried orange slices, Art Deco brass bookmark.",
-          status: "Pending", note: "",
+          status: "Pending", note: "", giftNeedsReview: false,
           checks: { ordered: false, received: false, gifts: false, wrapped: false, delivered: false }
         },
         {
@@ -1309,11 +1441,13 @@
           title: "Braiding Sweetgrass", author: "Robin Wall Kimmerer",
           isbn: "9781571313560",
           coverUrl: "https://covers.openlibrary.org/b/isbn/9781571313560-L.jpg",
-          genre: "Nonfiction", seriesNote: "Waking Up Spring • Indigenous Wisdom & Botany",
+          genre: "Nature & Science Nonfiction", seriesNote: "Waking Up Spring • Indigenous Wisdom & Botany",
           alt: "Salt: A World History by Mark Kurlansky",
           synopsis: "A restorative blend of botany and Indigenous wisdom examining reciprocity, gratitude, and our living relationship with the natural world.",
+          reviewQuote: "A hymn of love to the world that gracefully unites scientific rigor with lyrical wisdom.",
+          reviewSource: "Elizabeth Gilbert",
           gift: "Botanical beeswax candle, wildflower seed packet, unlined field notebook.",
-          status: "Pending", note: "",
+          status: "Pending", note: "", giftNeedsReview: false,
           checks: { ordered: false, received: false, gifts: false, wrapped: false, delivered: false }
         },
         {
@@ -1321,11 +1455,13 @@
           title: "The Fifth Season", author: "N.K. Jemisin",
           isbn: "9780316229296",
           coverUrl: "https://covers.openlibrary.org/b/isbn/9780316229296-L.jpg",
-          genre: "Fiction", seriesNote: "High-Energy Spring • Completed Trilogy (Hugo winner)",
-          alt: "Piranesi by Susanna Clarke",
+          genre: "Epic / Speculative Fantasy", seriesNote: "High-Energy Spring • Completed Trilogy (Hugo winner)",
+          alt: "The City of Brass by S.A. Chakraborty",
           synopsis: "In a land tormented by catastrophic geological seasons, a mother searches for her missing daughter as the world fractures around them.",
+          reviewQuote: "Intricate, devastating, and utterly original—Jemisin remakes speculative fiction on her own terms.",
+          reviewSource: "The New York Times Book Review",
           gift: "Heavyweight dark-stone mug, black volcanic-salt dark chocolate, smoky lapsang souchong tea.",
-          status: "Pending", note: "",
+          status: "Pending", note: "", giftNeedsReview: false,
           checks: { ordered: false, received: false, gifts: false, wrapped: false, delivered: false }
         },
         {
@@ -1333,11 +1469,13 @@
           title: "Project Hail Mary", author: "Andy Weir",
           isbn: "9780593135204",
           coverUrl: "https://covers.openlibrary.org/b/isbn/9780593135204-L.jpg",
-          genre: "Fiction", seriesNote: "High-Energy Spring • Standalone Sci-Fi",
+          genre: "Sci-Fi Adventure", seriesNote: "High-Energy Spring • Standalone Sci-Fi",
           alt: "The Martian by Andy Weir",
           synopsis: "A lone astronaut wakes millions of miles from Earth with amnesia—and one brilliantly inventive shot at saving humanity.",
+          reviewQuote: "An irresistible interstellar adventure anchored by humor, science, and genuine heart.",
+          reviewSource: "Publishers Weekly",
           gift: "Single-origin pour-over coffee sachets, anodized metallic pen, space-themed magnetic bookmark.",
-          status: "Pending", note: "",
+          status: "Pending", note: "", giftNeedsReview: false,
           checks: { ordered: false, received: false, gifts: false, wrapped: false, delivered: false }
         },
         {
@@ -1345,11 +1483,13 @@
           title: "The Dawn of Everything", author: "David Graeber & David Wengrow",
           isbn: "9780374157357",
           coverUrl: "https://covers.openlibrary.org/b/isbn/9780374157357-L.jpg",
-          genre: "Nonfiction", seriesNote: "Sweeping Summer • Oversimplified History",
+          genre: "History & Society", seriesNote: "Sweeping Summer • Oversimplified History",
           alt: "Sapiens by Yuval Noah Harari",
           synopsis: "A bold rethinking of human history showing that early societies were far more creative, flexible, and surprising than textbooks claim.",
+          reviewQuote: "An exhilarating, myth-busting journey through the possibilities of human society.",
+          reviewSource: "The Guardian",
           gift: "Beeswax candle, fine-tipped archival pen, annotation page flags.",
-          status: "Pending", note: "",
+          status: "Pending", note: "", giftNeedsReview: false,
           checks: { ordered: false, received: false, gifts: false, wrapped: false, delivered: false }
         },
         {
@@ -1357,11 +1497,13 @@
           title: "In the Heart of the Sea", author: "Nathaniel Philbrick",
           isbn: "9780141001821",
           coverUrl: "https://covers.openlibrary.org/b/isbn/9780141001821-L.jpg",
-          genre: "Nonfiction", seriesNote: "Intense Summer • National Book Award Winner",
+          genre: "Historical Survival / Maritime", seriesNote: "Intense Summer • National Book Award Winner",
           alt: "Endurance by Alfred Lansing",
           synopsis: "The gripping true account of the whaleship Essex—wrecked by a sperm whale in the Pacific—and the harrowing fight for survival that inspired Moby-Dick.",
+          reviewQuote: "A riveting maritime drama written with crisp precision and unforgettable humanity.",
+          reviewSource: "National Book Award Jury",
           gift: "Sea-salt caramel popcorn, brass compass paperweight, cold-brew concentrate.",
-          status: "Pending", note: "",
+          status: "Pending", note: "", giftNeedsReview: false,
           checks: { ordered: false, received: false, gifts: false, wrapped: false, delivered: false }
         },
         {
@@ -1369,11 +1511,13 @@
           title: "Cloud Atlas", author: "David Mitchell",
           isbn: "9780375507250",
           coverUrl: "https://covers.openlibrary.org/b/isbn/9780375507250-L.jpg",
-          genre: "Fiction", seriesNote: "Fun & Inventive Summer • Rich Literary World",
+          genre: "Literary Fiction", seriesNote: "Fun & Inventive Summer • Rich Literary World",
           alt: "Station Eleven by Emily St. John Mandel",
           synopsis: "Six nested stories spanning centuries and genres, echoing across time with masterful prose and interlocking fates.",
+          reviewQuote: "A dazzling feat of storytelling—ambitious, playful, and brilliantly orchestrated.",
+          reviewSource: "The Washington Post",
           gift: "Vinyl-style magnetic bookmark set, cozy throw wrap, single-origin chocolates.",
-          status: "Pending", note: "",
+          status: "Pending", note: "", giftNeedsReview: false,
           checks: { ordered: false, received: false, gifts: false, wrapped: false, delivered: false }
         },
         {
@@ -1381,11 +1525,13 @@
           title: "Piranesi", author: "Susanna Clarke",
           isbn: "9781635577808",
           coverUrl: "https://covers.openlibrary.org/b/isbn/9781635577808-L.jpg",
-          genre: "Fiction", seriesNote: "Darker Autumn • Women's Prize Winner",
-          alt: "The Bear and the Nightingale by Katherine Arden",
+          genre: "Mystery / Magical Realism", seriesNote: "Darker Autumn • Women's Prize Winner",
+          alt: "The Midnight Library by Matt Haig",
           synopsis: "Inside an endless labyrinth of classical halls and ocean tides, a gentle observer uncovers eerie clues to another world and his own past.",
+          reviewQuote: "A miraculous, shimmering puzzle box of a novel that lingers long after the final page.",
+          reviewSource: "Madeline Miller",
           gift: "Marble/stone coaster, clean linen candle, handmade paper journal.",
-          status: "Pending", note: "",
+          status: "Pending", note: "", giftNeedsReview: false,
           checks: { ordered: false, received: false, gifts: false, wrapped: false, delivered: false }
         },
         {
@@ -1393,11 +1539,13 @@
           title: "Say Nothing", author: "Patrick Radden Keefe",
           isbn: "9780307279286",
           coverUrl: "https://covers.openlibrary.org/b/isbn/9780307279286-L.jpg",
-          genre: "Nonfiction", seriesNote: "Darker Autumn • History & Memory",
+          genre: "Investigative Nonfiction", seriesNote: "Darker Autumn • History & Memory",
           alt: "Empire of Pain by Patrick Radden Keefe",
           synopsis: "An unforgettable, somber history of The Troubles in Northern Ireland told through the human cost of secrecy, loyalty, and silence.",
+          reviewQuote: "Read like a thriller, built with the rigor of monumental journalism.",
+          reviewSource: "The New York Times",
           gift: "Irish breakfast tea, sea-salt dark chocolate, autumn cedar candle.",
-          status: "Pending", note: "",
+          status: "Pending", note: "", giftNeedsReview: false,
           checks: { ordered: false, received: false, gifts: false, wrapped: false, delivered: false }
         },
         {
@@ -1405,11 +1553,13 @@
           title: "Pachinko", author: "Min Jin Lee",
           isbn: "9781455563920",
           coverUrl: "https://covers.openlibrary.org/b/isbn/9781455563920-L.jpg",
-          genre: "Fiction", seriesNote: "Family Connection • Multigenerational Saga",
+          genre: "Historical Fiction", seriesNote: "Family Connection • Multigenerational Saga",
           alt: "Homegoing by Yaa Gyasi",
           synopsis: "A sweeping, deeply moving saga following four generations of a Korean family building a life in Japan through resilience, sacrifice, and belonging.",
+          reviewQuote: "A luminous, compassionate epic about endurance, identity, and family devotion.",
+          reviewSource: "The New York Times Book Review",
           gift: "Roasted barley tea, honey-sesame biscuits, linen-bound reading log.",
-          status: "Pending", note: "",
+          status: "Pending", note: "", giftNeedsReview: false,
           checks: { ordered: false, received: false, gifts: false, wrapped: false, delivered: false }
         },
         {
@@ -1417,29 +1567,111 @@
           title: "The Night Circus", author: "Erin Morgenstern",
           isbn: "9780307744432",
           coverUrl: "https://covers.openlibrary.org/b/isbn/9780307744432-L.jpg",
-          genre: "Fiction", seriesNote: "Back to Cozy • Standalone Fantasy",
+          genre: "Court / Cozy Fantasy", seriesNote: "Back to Cozy • Standalone Fantasy",
           alt: "The Starless Sea by Erin Morgenstern",
           synopsis: "Inside a magical black-and-white circus that arrives without warning and opens only at night, two young illusionists are locked in an enchanting duel.",
+          reviewQuote: "Lush, atmospheric, and spellbinding—an invitation to step straight into wonder.",
+          reviewSource: "NPR Books",
           gift: "Spiced hot chocolate mix, black-and-white peppermint bark, handwritten year-in-review card.",
-          status: "Pending", note: "",
+          status: "Pending", note: "", giftNeedsReview: false,
           checks: { ordered: false, received: false, gifts: false, wrapped: false, delivered: false }
         }
       ];
 
       var DEFAULT_EBOOKS = [
-        { id: 1, monthNum: 1, month: "Jan", title: "All Systems Red", author: "Martha Wells", vibe: "Witty Sci-Fi Novella", pitch: "A sarcastic, soap-opera-loving security bot accidentally gains free will—and mostly just wants to be left alone.", saved: false, read: false, note: "" },
-        { id: 2, monthNum: 2, month: "Feb", title: "A Psalm for the Wild-Built", author: "Becky Chambers", vibe: "Cozy Philosophical", pitch: "A gentle tea monk meets a friendly robot in the woods for a warm, comforting conversation about purpose.", saved: false, read: false, note: "" },
-        { id: 3, monthNum: 3, month: "Mar", title: "Less", author: "Andrew Sean Greer", vibe: "Pulitzer Satire", pitch: "A charming, comedic around-the-world trip taken by a novelist trying to avoid his ex's wedding.", saved: false, read: false, note: "" },
-        { id: 4, monthNum: 4, month: "Apr", title: "Nothing to See Here", author: "Kevin Wilson", vibe: "Quirky Literary", pitch: "A sharp, funny, unexpectedly big-hearted story about a nanny caring for two kids who catch fire when upset.", saved: false, read: false, note: "" },
-        { id: 5, monthNum: 5, month: "May", title: "The Thursday Murder Club", author: "Richard Osman", vibe: "Clever Cozy Mystery", pitch: "Four sharp-witted retirees in a peaceful village spend their Thursdays solving cold cases—until a real one lands next door.", saved: false, read: false, note: "" },
-        { id: 6, monthNum: 6, month: "Jun", title: "Starter Villain", author: "John Scalzi", vibe: "Breezy Sci-Fi Comedy", pitch: "An ordinary guy inherits his estranged uncle's supervillain lair, complete with unionized dolphins and talking cats.", saved: false, read: false, note: "" },
-        { id: 7, monthNum: 7, month: "Jul", title: "84, Charing Cross Road", author: "Helene Hanff", vibe: "Epistolary Delight", pitch: "Real, sparkling letters between a witty New York writer and a polite London bookshop over twenty years.", saved: false, read: false, note: "" },
-        { id: 8, monthNum: 8, month: "Aug", title: "Remarkably Bright Creatures", author: "Shelby Van Pelt", vibe: "Warm & Witty", pitch: "A widow working the night shift at an aquarium forms an unlikely bond with a wonderfully grumpy giant Pacific octopus.", saved: false, read: false, note: "" },
-        { id: 9, monthNum: 9, month: "Sep", title: "Before the Coffee Gets Cold", author: "Toshikazu Kawaguchi", vibe: "Bittersweet Magical", pitch: "Inside a tiny Tokyo café, guests can briefly revisit the past—if they return before their coffee cools.", saved: false, read: false, note: "" },
-        { id: 10, monthNum: 10, month: "Oct", title: "The Guernsey Literary & Potato Peel Pie Society", author: "Mary Ann Shaffer & Annie Barrows", vibe: "Charming Historical", pitch: "Told in lively letters after WWII, a writer discovers an eccentric island book club born out of wartime survival.", saved: false, read: false, note: "" },
-        { id: 11, monthNum: 11, month: "Nov", title: "A Man Called Ove", author: "Fredrik Backman", vibe: "Heartwarming Comedy", pitch: "A curmudgeonly neighbor's quiet routines are joyfully upended by a boisterous young family moving in next door.", saved: false, read: false, note: "" },
-        { id: 12, monthNum: 12, month: "Dec", title: "Small Things Like These", author: "Claire Keegan", vibe: "Masterclass Novella", pitch: "Brief, luminous, and deeply humane—a coal merchant in 1985 Ireland faces a quiet moral choice on Christmas Eve.", saved: false, read: false, note: "" }
+        // Month 1 — Jan (Cozy Winter)
+        { id: 1, monthNum: 1, month: "Jan", title: "All Systems Red", author: "Martha Wells", vibe: "Witty Sci-Fi Novella", alt: "Penric's Demon by Lois McMaster Bujold", pitch: "A sarcastic, soap-opera-loving security bot accidentally gains free will—and mostly just wants to be left alone.", reviewQuote: "Sharp, funny, and unexpectedly endearing.", reviewSource: "Ann Leckie", saved: false, read: false, note: "" },
+        { id: 2, monthNum: 1, month: "Jan", title: "The House in the Cerulean Sea", author: "TJ Klune", vibe: "Cozy Fantasy", alt: "The Very Secret Society of Irregular Witches by Sangu Mandanna", pitch: "A by-the-book caseworker visits a sunlit island orphanage for magical youth and discovers what home actually feels like.", reviewQuote: "Like being wrapped in a big gay blanket.", reviewSource: "V.E. Schwab", saved: false, read: false, note: "" },
+        { id: 3, monthNum: 1, month: "Jan", title: "Legends & Lattes", author: "Travis Baldree", vibe: "Low-Stakes Cozy", alt: "Bookshops & Bonedust by Travis Baldree", pitch: "An orc barbarian retires from adventuring to open the very first coffee shop in a bustling fantasy city.", reviewQuote: "Warm, comforting, and pure literary escapism.", reviewSource: "Publishers Weekly", saved: false, read: false, note: "" },
+
+        // Month 2 — Feb (Cozy & Reflective)
+        { id: 4, monthNum: 2, month: "Feb", title: "A Psalm for the Wild-Built", author: "Becky Chambers", vibe: "Cozy Philosophical", alt: "A Prayer for the Crown-Shy by Becky Chambers", pitch: "A gentle tea monk meets a friendly robot in the woods for a warm, comforting conversation about purpose.", reviewQuote: "A quiet, restorative balm for tired minds.", reviewSource: "Library Journal", saved: false, read: false, note: "" },
+        { id: 5, monthNum: 2, month: "Feb", title: "The Storied Life of A.J. Fikry", author: "Gabrielle Zevin", vibe: "Bookish Literary", alt: "The Little Paris Bookshop by Nina George", pitch: "A grumpy island bookseller's quiet life is transformed when a mysterious package—and a toddler—appears in his shop.", reviewQuote: "A witty, big-hearted love letter to books and second chances.", reviewSource: "Kirkus Reviews", saved: false, read: false, note: "" },
+        { id: 6, monthNum: 2, month: "Feb", title: "Drive Your Plow Over the Bones of the Dead", author: "Olga Tokarczuk", vibe: "Wry Winter Mystery", alt: "An Elderly Lady Is Up to No Good by Helene Tursten", pitch: "An eccentric retired engineer in a snowy Polish village investigates a string of mysterious deaths among local hunters.", reviewQuote: "Fiercely original, darkly funny, and unforgettable.", reviewSource: "The Guardian", saved: false, read: false, note: "" },
+
+        // Month 3 — Mar (Waking Up Spring)
+        { id: 7, monthNum: 3, month: "Mar", title: "Less", author: "Andrew Sean Greer", vibe: "Pulitzer Satire", alt: "Where'd You Go, Bernadette by Maria Semple", pitch: "A charming, comedic around-the-world trip taken by a novelist trying to avoid his ex's wedding.", reviewQuote: "Musical, compassionate, and genuinely hilarious.", reviewSource: "Pulitzer Prize Citation", saved: false, read: false, note: "" },
+        { id: 8, monthNum: 3, month: "Mar", title: "The Sound of a Wild Snail Eating", author: "Elisabeth Tova Bailey", vibe: "Gentle Nature Memoir", alt: "Vesper Flights by Helen Macdonald", pitch: "A luminous, quietly restorative reflection on curiosity and patience observed through a single woodland snail.", reviewQuote: "A delicate, jewel-like meditation on the natural world.", reviewSource: "The New York Times", saved: false, read: false, note: "" },
+        { id: 9, monthNum: 3, month: "Mar", title: "The Secret Life of Bees", author: "Sue Monk Kidd", vibe: "Hopeful Spring", alt: "Chocolat by Joanne Harris", pitch: "A poignant coming-of-age story about found family, forgiveness, and resilience inside a buzzing Southern apiary.", reviewQuote: "Richly textured, soulful, and deeply moving.", reviewSource: "Publishers Weekly", saved: false, read: false, note: "" },
+
+        // Month 4 — Apr (High-Energy Spring)
+        { id: 10, monthNum: 4, month: "Apr", title: "Nothing to See Here", author: "Kevin Wilson", vibe: "Quirky Literary", alt: "Now Is Not the Time to Panic by Kevin Wilson", pitch: "A sharp, funny, unexpectedly big-hearted story about a nanny caring for two kids who catch fire when upset.", reviewQuote: "Wildly imaginative and surprisingly tender.", reviewSource: "The Washington Post", saved: false, read: false, note: "" },
+        { id: 11, monthNum: 4, month: "Apr", title: "This Is How You Lose the Time War", author: "Amal El-Mohtar & Max Gladstone", vibe: "Lyrical Sci-Fi", alt: "The First Fifteen Lives of Harry August by Claire North", pitch: "Two rival time-traveling agents leave increasingly poetic, daring letters for each other across collapsing timelines.", reviewQuote: "Exquisite, breathless, and dizzyingly romantic.", reviewSource: "NPR Books", saved: false, read: false, note: "" },
+        { id: 12, monthNum: 4, month: "Apr", title: "A Wizard's Guide to Defensive Baking", author: "T. Kingfisher", vibe: "Clever Fantasy", alt: "Nettle & Bone by T. Kingfisher", pitch: "A fourteen-year-old whose only magic works on bread dough gets pulled into saving her city from an assassin.", reviewQuote: "Inventive, warm, and delightfully brisk.", reviewSource: "Booklist", saved: false, read: false, note: "" },
+
+        // Month 5 — May (High-Energy Spring)
+        { id: 13, monthNum: 5, month: "May", title: "The Thursday Murder Club", author: "Richard Osman", vibe: "Clever Cozy Mystery", alt: "Everyone in My Family Has Killed Someone by Benjamin Stevenson", pitch: "Four sharp-witted retirees in a peaceful village spend their Thursdays solving cold cases—until a real one lands next door.", reviewQuote: "Wickedly funny and endlessly charming.", reviewSource: "Harlan Coben", saved: false, read: false, note: "" },
+        { id: 14, monthNum: 5, month: "May", title: "To Be Taught, If Fortunate", author: "Becky Chambers", vibe: "Optimistic Sci-Fi", alt: "Record of a Spaceborn Few by Becky Chambers", pitch: "A compact, awe-filled novella following four astronauts exploring distant moons purely for the joy of discovery.", reviewQuote: "Hopeful, thoughtful, and brimming with wonder.", reviewSource: "Publishers Weekly", saved: false, read: false, note: "" },
+        { id: 15, monthNum: 5, month: "May", title: "Finlay Donovan Is Killing It", author: "Elle Cosimano", vibe: "Fast-Paced Comedy", alt: "Vera Wong's Unsolicited Advice for Murderers by Jesse Q. Sutanto", pitch: "A stressed novelist is overheard discussing a fictional plot—and accidentally gets hired to handle a real-world problem.", reviewQuote: "Laugh-out-loud suspense with a sharp comedic edge.", reviewSource: "Kirkus Reviews", saved: false, read: false, note: "" },
+
+        // Month 6 — Jun (Sweeping Summer)
+        { id: 16, monthNum: 6, month: "Jun", title: "Starter Villain", author: "John Scalzi", vibe: "Breezy Sci-Fi Comedy", alt: "The Kaiju Preservation Society by John Scalzi", pitch: "An ordinary guy inherits his estranged uncle's supervillain lair, complete with unionized dolphins and talking cats.", reviewQuote: "Snappy, absurd, and pure summer fun.", reviewSource: "Library Journal", saved: false, read: false, note: "" },
+        { id: 17, monthNum: 6, month: "Jun", title: "A Walk in the Woods", author: "Bill Bryson", vibe: "Witty Travel Memoir", alt: "In a Sunburned Country by Bill Bryson", pitch: "A laugh-out-loud account of two wildly underprepared friends attempting to hike the Appalachian Trail.", reviewQuote: "Side-splittingly funny with genuine affection for the wilderness.", reviewSource: "The New York Times", saved: false, read: false, note: "" },
+        { id: 18, monthNum: 6, month: "Jun", title: "The Guncle", author: "Steven Rowley", vibe: "Warm Summer Comedy", alt: "The Guncle Abroad by Steven Rowley", pitch: "A former sitcom star takes in his niece and nephew for a sun-soaked Palm Springs summer full of heart and humor.", reviewQuote: "Sparkling wit paired with real emotional warmth.", reviewSource: "Andrew Sean Greer", saved: false, read: false, note: "" },
+
+        // Month 7 — Jul (Intense Summer)
+        { id: 19, monthNum: 7, month: "Jul", title: "84, Charing Cross Road", author: "Helene Hanff", vibe: "Epistolary Delight", alt: "The Correspondents by Judith Mackrell", pitch: "Real, sparkling letters between a witty New York writer and a polite London bookshop over twenty years.", reviewQuote: "One of the most enchanting books about reading ever written.", reviewSource: "The Guardian", saved: false, read: false, note: "" },
+        { id: 20, monthNum: 7, month: "Jul", title: "The River", author: "Peter Heller", vibe: "Taut Wilderness Read", alt: "The Dog Stars by Peter Heller", pitch: "Two college friends paddling a remote Canadian river race against a wildfire—and a stranger who may need help.", reviewQuote: "Lean, lyrical, and taut with suspense.", reviewSource: "The Washington Post", saved: false, read: false, note: "" },
+        { id: 21, monthNum: 7, month: "Jul", title: "Into Thin Air", author: "Jon Krakauer", vibe: "Gripping True Survival", alt: "Alive by Piers Paul Read", pitch: "A riveting, unforgettable firsthand account of the 1996 Mount Everest disaster and human endurance.", reviewQuote: "A masterpiece of narrative nonfiction.", reviewSource: "The New York Times Book Review", saved: false, read: false, note: "" },
+
+        // Month 8 — Aug (Fun & Inventive Summer)
+        { id: 22, monthNum: 8, month: "Aug", title: "Remarkably Bright Creatures", author: "Shelby Van Pelt", vibe: "Warm & Witty", alt: "Anxious People by Fredrik Backman", pitch: "A widow working the night shift at an aquarium forms an unlikely bond with a wonderfully grumpy giant Pacific octopus.", reviewQuote: "A joyful, poignant story about grief and unexpected friendship.", reviewSource: "The Washington Post", saved: false, read: false, note: "" },
+        { id: 23, monthNum: 8, month: "Aug", title: "Oona Out of Order", author: "Margarita Montimore", vibe: "Inventive Time-Slip", alt: "The Midnight Library by Matt Haig", pitch: "On her nineteenth birthday, Oona begins living her life out of chronological order—jumping to a new year every New Year's Eve.", reviewQuote: "A smart, dazzling twist on the time-travel novel.", reviewSource: "Kirkus Reviews", saved: false, read: false, note: "" },
+        { id: 24, monthNum: 8, month: "Aug", title: "Mr. Penumbra's 24-Hour Bookstore", author: "Robin Sloan", vibe: "Modern Mystery", alt: "Sourdough by Robin Sloan", pitch: "A tech-savvy clerk at a narrow, towering bookstore uncovers a centuries-old code hidden among the shelves.", reviewQuote: "Ingenious, playful, and steeped in bookish delight.", reviewSource: "The New York Times", saved: false, read: false, note: "" },
+
+        // Month 9 — Sep (Darker Autumn)
+        { id: 25, monthNum: 9, month: "Sep", title: "Before the Coffee Gets Cold", author: "Toshikazu Kawaguchi", vibe: "Bittersweet Magical", alt: "Days at the Morisaki Bookshop by Satoshi Yagisawa", pitch: "Inside a tiny Tokyo café, guests can briefly revisit the past—if they return before their coffee cools.", reviewQuote: "Quiet, moving, and deeply comforting.", reviewSource: "Publishers Weekly", saved: false, read: false, note: "" },
+        { id: 26, monthNum: 9, month: "Sep", title: "We Have Always Lived in the Castle", author: "Shirley Jackson", vibe: "Atmospheric Gothic", alt: "The Turn of the Screw by Henry James", pitch: "A razor-sharp, eerily witty classic about two eccentric sisters living in seclusion after a family tragedy.", reviewQuote: "A gothic masterpiece of unsettling brilliance.", reviewSource: "Donna Tartt", saved: false, read: false, note: "" },
+        { id: 27, monthNum: 9, month: "Sep", title: "A Night in the Lonesome October", author: "Roger Zelazny", vibe: "Playful Autumn Classic", alt: "The Halloween Tree by Ray Bradbury", pitch: "Told by a loyal dog named Snuff, this cozy-spooky tale unfolds one chapter a night across the month of October.", reviewQuote: "A clever, gothic romp brimming with seasonal charm.", reviewSource: "Neil Gaiman", saved: false, read: false, note: "" },
+
+        // Month 10 — Oct (Darker Autumn / History)
+        { id: 28, monthNum: 10, month: "Oct", title: "The Guernsey Literary & Potato Peel Pie Society", author: "Mary Ann Shaffer & Annie Barrows", vibe: "Charming Historical", alt: "The Rose Code by Kate Quinn", pitch: "Told in lively letters after WWII, a writer discovers an eccentric island book club born out of wartime survival.", reviewQuote: "An utterly charming tribute to resilience and reading.", reviewSource: "Booklist", saved: false, read: false, note: "" },
+        { id: 29, monthNum: 10, month: "Oct", title: "The Shadow of the Wind", author: "Carlos Ruiz Zafón", vibe: "Gothic Historical", alt: "The Historian by Elizabeth Kostova", pitch: "In postwar Barcelona, a boy chooses a rare novel from the Cemetery of Forgotten Books—and steps into a haunting mystery.", reviewQuote: "An intoxicating blend of mystery, romance, and gothic splendor.", reviewSource: "Stephen King", saved: false, read: false, note: "" },
+        { id: 30, monthNum: 10, month: "Oct", title: "The Woman in Black", author: "Susan Hill", vibe: "Crisp Ghost Story", alt: "Mexican Gothic by Silvia Moreno-Garcia", pitch: "A young solicitor travels to a fog-bound English manor to settle an estate and uncovers a chilling local secret.", reviewQuote: "A finely crafted, spine-tingling classic ghost story.", reviewSource: "The Guardian", saved: false, read: false, note: "" },
+
+        // Month 11 — Nov (Family Connection)
+        { id: 31, monthNum: 11, month: "Nov", title: "A Man Called Ove", author: "Fredrik Backman", vibe: "Heartwarming Comedy", alt: "Britt-Marie Was Here by Fredrik Backman", pitch: "A curmudgeonly neighbor's quiet routines are joyfully upended by a boisterous young family moving in next door.", reviewQuote: "Charming, funny, and genuinely heartwarming.", reviewSource: "Publishers Weekly", saved: false, read: false, note: "" },
+        { id: 32, monthNum: 11, month: "Nov", title: "The Dutch House", author: "Ann Patchett", vibe: "Rich Family Drama", alt: "Tom Lake by Ann Patchett", pitch: "Over five decades, two devoted siblings stay tethered to the grand house they were cast out of as children.", reviewQuote: "A richly observed modern fairy tale about memory and family.", reviewSource: "The New York Times Book Review", saved: false, read: false, note: "" },
+        { id: 33, monthNum: 11, month: "Nov", title: "Hello Beautiful", author: "Ann Napolitano", vibe: "Multigenerational", alt: "Little Women by Louisa May Alcott", pitch: "An emotional, tender portrait of four inseparable Chicago sisters navigating love, ambition, and forgiveness.", reviewQuote: "Deeply felt and luminously written.", reviewSource: "The Washington Post", saved: false, read: false, note: "" },
+
+        // Month 12 — Dec (Back to Cozy)
+        { id: 34, monthNum: 12, month: "Dec", title: "Small Things Like These", author: "Claire Keegan", vibe: "Masterclass Novella", alt: "Foster by Claire Keegan", pitch: "Brief, luminous, and deeply humane—a coal merchant in 1985 Ireland faces a quiet moral choice on Christmas Eve.", reviewQuote: "A triumph of quiet moral clarity and crystalline prose.", reviewSource: "Booker Prize Jury", saved: false, read: false, note: "" },
+        { id: 35, monthNum: 12, month: "Dec", title: "The Lion, the Witch and the Wardrobe", author: "C.S. Lewis", vibe: "Nostalgic Winter", alt: "The Hobbit by J.R.R. Tolkien", pitch: "A timeless, comforting return to snowy lampposts, Turkish delight, and quiet bravery behind the wardrobe doors.", reviewQuote: "An enduring masterpiece of wonder and imagination.", reviewSource: "The Guardian", saved: false, read: false, note: "" },
+        { id: 36, monthNum: 12, month: "Dec", title: "Holidays on Ice", author: "David Sedaris", vibe: "Sharp Holiday Humor", alt: "Me Talk Pretty One Day by David Sedaris", pitch: "A hilariously irreverent collection of seasonal essays, including Sedaris's classic stint as a Macy's elf.", reviewQuote: "Acidly witty and irresistibly entertaining.", reviewSource: "The New York Times", saved: false, read: false, note: "" }
       ];
+
+      function mergeBooksWithReviews(books) {
+        if (!Array.isArray(books)) return clone(DEFAULT_BOOKS);
+        books.forEach(function (b) {
+          var def = DEFAULT_BOOKS.find(function (d) {
+            return d.id === b.id || (d.title && b.title && d.title.toLowerCase() === b.title.toLowerCase());
+          });
+          if (def) {
+            if (!b.reviewQuote) b.reviewQuote = def.reviewQuote;
+            if (!b.reviewSource) b.reviewSource = def.reviewSource;
+          }
+        });
+        return books;
+      }
+
+      function mergeEbooksWithDefaults(existing) {
+        var merged = clone(DEFAULT_EBOOKS);
+        if (!Array.isArray(existing)) return merged;
+        merged.forEach(function (def) {
+          var match = existing.find(function (e) {
+            return e.title && def.title && e.title.toLowerCase() === def.title.toLowerCase();
+          });
+          if (match) {
+            def.saved = !!match.saved;
+            def.read = !!match.read;
+            def.note = match.note || "";
+            if (match.coverUrl) def.coverUrl = match.coverUrl;
+            if (match.reviewQuote) def.reviewQuote = match.reviewQuote;
+            if (match.reviewSource) def.reviewSource = match.reviewSource;
+          }
+        });
+        return merged;
+      }
 
       function clone(obj) {
         return JSON.parse(JSON.stringify(obj));
@@ -1465,7 +1697,8 @@
             var parsed = JSON.parse(raw);
             if (parsed && Array.isArray(parsed.books) && parsed.books.length === 12) {
               state = parsed;
-              if (!Array.isArray(state.ebooks) || state.ebooks.length === 0) state.ebooks = clone(DEFAULT_EBOOKS);
+              state.books = mergeBooksWithReviews(state.books);
+              state.ebooks = mergeEbooksWithDefaults(state.ebooks);
               if (!state.pin) state.pin = "1984";
               if (!state.contacts) state.contacts = { colleenEmail: "", colleenPhone: "" };
               return;
@@ -1538,9 +1771,8 @@
             var payload = (parsed && parsed.state) ? parsed.state : parsed;
             if (payload && Array.isArray(payload.books) && payload.books.length === 12) {
               state = payload;
-              if (!Array.isArray(state.ebooks) || state.ebooks.length === 0) {
-                state.ebooks = clone(DEFAULT_EBOOKS);
-              }
+              state.books = mergeBooksWithReviews(state.books);
+              state.ebooks = mergeEbooksWithDefaults(state.ebooks);
               if (!state.pin) state.pin = "1984";
               if (!state.contacts) state.contacts = { colleenEmail: "", colleenPhone: "" };
               saveState(true);
@@ -1722,24 +1954,90 @@
         if (tabName === "curator") renderCuratorView();
       }
 
+      function getGenreVariant(genre) {
+        var meta = SUBGENRE_META[genre];
+        return meta ? meta.variant : "";
+      }
+
+      function shuffleDeferBook(bookId) {
+        var idx = state.books.findIndex(function (b) { return b.id === bookId; });
+        if (idx === -1) return null;
+
+        // Collect all indices after current that are NOT Delivered and NOT Confirmed
+        var openIndices = [idx];
+        for (var i = idx + 1; i < state.books.length; i++) {
+          var candidate = state.books[i];
+          var isDelivered = candidate.checks && candidate.checks.delivered;
+          var isConfirmed = candidate.status === "Confirmed";
+          if (!isDelivered && !isConfirmed) {
+            openIndices.push(i);
+          }
+        }
+
+        if (openIndices.length <= 1) {
+          state.books[idx].status = "Deferred";
+          return state.books[idx];
+        }
+
+        // Preserve each calendar slot's metadata (id, monthNum, month, monthFull)
+        var slots = openIndices.map(function (si) {
+          return {
+            id: state.books[si].id,
+            monthNum: state.books[si].monthNum,
+            month: state.books[si].month,
+            monthFull: state.books[si].monthFull
+          };
+        });
+
+        // Copy full book packages (including gift, checks, synopsis, genre, reviewQuote, etc.)
+        var packages = openIndices.map(function (si) { return clone(state.books[si]); });
+
+        // Rotate: deferred book moves one slot forward, next open book slides into current slot
+        var deferredPkg = packages.shift();
+        deferredPkg.status = "Deferred";
+        packages.push(deferredPkg);
+
+        for (var k = 0; k < openIndices.length; k++) {
+          var targetIdx = openIndices[k];
+          var pkg = packages[k];
+          pkg.id = slots[k].id;
+          pkg.monthNum = slots[k].monthNum;
+          pkg.month = slots[k].month;
+          pkg.monthFull = slots[k].monthFull;
+          state.books[targetIdx] = pkg;
+        }
+
+        state.lastShuffleNote = "Month " + slots[0].monthNum + " (" + slots[0].monthFull + ") was deferred — \"" +
+          deferredPkg.title + "\" and its curated gift pairing shifted forward while open months rippled up.";
+        return state.books[idx];
+      }
+
+      function renderReviewQuoteHtml(item, isSmall) {
+        if (!item.reviewQuote) return "";
+        return '<blockquote class="review-quote' + (isSmall ? ' review-quote-sm' : '') + '">' +
+          '“' + escapeHtml(item.reviewQuote) + '”' +
+          (item.reviewSource ? '<cite>— ' + escapeHtml(item.reviewSource) + '</cite>' : '') +
+        '</blockquote>';
+      }
+
       /* ================= RENDER: COLLEEN'S VIEW ================= */
       function renderColleenView() {
         var spot = getSpotlightBook();
-        var isNF = spot.genre === "Nonfiction";
+        var genreVariant = getGenreVariant(spot.genre);
         var isSeries = spot.seriesNote && (spot.seriesNote.toLowerCase().indexOf("series") !== -1 || spot.seriesNote.toLowerCase().indexOf("trilogy") !== -1);
         var spotHtml =
           '<article class="spotlight">' +
-            '<div class="spotlight-spine' + (isNF ? ' nonfiction' : '') + '">' +
+            '<div class="spotlight-spine' + (genreVariant ? ' ' + genreVariant : '') + '">' +
               '<div>' +
                 '<div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.12em;opacity:0.85;margin-bottom:0.75rem;">' +
                   'Next Box Up &bull; Month ' + spot.monthNum + ' (' + escapeHtml(spot.monthFull) + ')' +
                 '</div>' +
-                renderCoverHtml(spot, "cover-wrap-lg", isNF ? "nonfiction" : "") +
+                renderCoverHtml(spot, "cover-wrap-lg", genreVariant) +
                 '<h2 style="text-align:center;">' + escapeHtml(spot.title) + '</h2>' +
                 '<div class="spotlight-author" style="text-align:center;">by ' + escapeHtml(spot.author) + '</div>' +
               '</div>' +
               '<div style="border-top:1px solid rgba(255,255,255,0.2);padding-top:0.85rem;font-size:0.82rem;opacity:0.9;text-align:center;">' +
-                escapeHtml(spot.genre) + ' &bull; ' + escapeHtml(spot.seriesNote) +
+                escapeHtml(getGenreLabel(spot.genre)) + ' &bull; ' + escapeHtml(spot.seriesNote) +
               '</div>' +
             '</div>' +
             '<div class="spotlight-body">' +
@@ -1749,6 +2047,7 @@
                   (spot.alt ? '<span class="badge badge-genre">Alt: ' + escapeHtml(spot.alt) + '</span>' : '') +
                 '</div>' +
                 '<p style="font-size:0.98rem;line-height:1.58;color:var(--ink);">' + escapeHtml(spot.synopsis) + '</p>' +
+                renderReviewQuoteHtml(spot, false) +
                 (isSeries
                   ? '<div style="background:var(--forest-soft);border:1px solid #C2D4C8;border-radius:var(--radius-sm);padding:0.7rem 0.95rem;font-size:0.84rem;color:var(--forest);"><strong>Completed Series:</strong> If you love this world, the rest of the series is available immediately—no cliffhangers!</div>'
                   : '') +
@@ -1760,7 +2059,7 @@
               '<div class="action-row">' +
                 '<button type="button" class="btn btn-primary" data-action="confirm" data-id="' + spot.id + '">Confirm Selection</button>' +
                 '<button type="button" class="btn" data-action="swap" data-id="' + spot.id + '">Swap for Alternate</button>' +
-                '<button type="button" class="btn" data-action="defer" data-id="' + spot.id + '">Defer to Next Month</button>' +
+                '<button type="button" class="btn" data-action="defer" data-id="' + spot.id + '">Skip a Book this Month</button>' +
                 '<button type="button" class="btn" data-action="note" data-id="' + spot.id + '">Add Note for Nate</button>' +
               '</div>' +
             '</div>' +
@@ -1777,46 +2076,76 @@
             '<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--muted);padding:2rem 1rem;">' +
               'Your first box is on the way! Past deliveries, ratings, and reading notes will appear here as each month arrives.' +
             '</div>';
-          fetchCoverIfNeeded(spot, "book");
-          return;
+        } else {
+          pastGrid.innerHTML = past.map(function (b) {
+            var rating = b.rating || 0;
+            var stars = [1, 2, 3, 4, 5].map(function (s) {
+              return '<button type="button" data-action="rate" data-id="' + b.id + '" data-rating="' + s + '" style="background:none;border:none;cursor:pointer;font-size:1.1rem;color:' + (s <= rating ? 'var(--gold)' : 'var(--border)') + ';padding:0 1px;" title="Rate ' + s + ' star' + (s > 1 ? 's' : '') + '">★</button>';
+            }).join("");
+
+            return (
+              '<article class="book-card">' +
+                '<div>' +
+                  '<div class="card-top">' +
+                    '<span class="month-label">Month ' + b.monthNum + ' &bull; ' + escapeHtml(b.monthFull) + '</span>' +
+                    '<span class="badge ' + (b.finished ? 'badge-confirmed' : 'badge-genre') + '">' + (b.finished ? 'Finished' : 'Delivered') + '</span>' +
+                  '</div>' +
+                  '<div class="card-with-cover">' +
+                    renderCoverHtml(b, "cover-wrap-sm", getGenreVariant(b.genre)) +
+                    '<div class="card-with-cover-body">' +
+                      '<h3 class="card-title">' + escapeHtml(b.title) + '</h3>' +
+                      '<div class="card-author">by ' + escapeHtml(b.author) + '</div>' +
+                      '<p class="card-desc">' + escapeHtml(b.synopsis) + '</p>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="card-meta">' + escapeHtml(getGenreLabel(b.genre)) + ' &bull; ' + escapeHtml(b.seriesNote) + '</div>' +
+                  renderReviewQuoteHtml(b, true) +
+                  '<div style="display:flex;align-items:center;gap:0.35rem;margin-top:0.65rem;">' +
+                    '<span style="font-size:0.76rem;color:var(--muted);">Rating:</span>' + stars +
+                  '</div>' +
+                  (b.note ? '<div class="note-box" style="margin-top:0.6rem;padding:0.45rem 0.65rem;font-size:0.78rem;"><strong>Note:</strong> ' + escapeHtml(b.note) + '</div>' : '') +
+                '</div>' +
+                '<div class="card-footer">' +
+                  '<button type="button" class="btn btn-sm' + (b.finished ? ' btn-primary' : '') + '" data-action="finished" data-id="' + b.id + '">' +
+                    (b.finished ? '✓ Finished' : 'Mark Finished') +
+                  '</button>' +
+                  '<button type="button" class="btn btn-sm" data-action="note" data-id="' + b.id + '">Edit Note</button>' +
+                '</div>' +
+              '</article>'
+            );
+          }).join("");
         }
 
-        pastGrid.innerHTML = past.map(function (b) {
-          var rating = b.rating || 0;
-          var stars = [1, 2, 3, 4, 5].map(function (s) {
-            return '<button type="button" data-action="rate" data-id="' + b.id + '" data-rating="' + s + '" style="background:none;border:none;cursor:pointer;font-size:1.1rem;color:' + (s <= rating ? 'var(--gold)' : 'var(--border)') + ';padding:0 1px;" title="Rate ' + s + ' star' + (s > 1 ? 's' : '') + '">★</button>';
-          }).join("");
-
-          return (
-            '<article class="book-card">' +
-              '<div>' +
-                '<div class="card-top">' +
-                  '<span class="month-label">Month ' + b.monthNum + ' &bull; ' + escapeHtml(b.monthFull) + '</span>' +
-                  '<span class="badge ' + (b.finished ? 'badge-confirmed' : 'badge-genre') + '">' + (b.finished ? 'Finished' : 'Delivered') + '</span>' +
-                '</div>' +
-                '<div class="card-with-cover">' +
-                  renderCoverHtml(b, "cover-wrap-sm", b.genre === "Nonfiction" ? "nonfiction" : "") +
-                  '<div class="card-with-cover-body">' +
-                    '<h3 class="card-title">' + escapeHtml(b.title) + '</h3>' +
-                    '<div class="card-author">by ' + escapeHtml(b.author) + '</div>' +
-                    '<p class="card-desc">' + escapeHtml(b.synopsis) + '</p>' +
-                  '</div>' +
-                '</div>' +
-                '<div class="card-meta">' + escapeHtml(b.genre) + ' &bull; ' + escapeHtml(b.seriesNote) + '</div>' +
-                '<div style="display:flex;align-items:center;gap:0.35rem;margin-top:0.65rem;">' +
-                  '<span style="font-size:0.76rem;color:var(--muted);">Rating:</span>' + stars +
-                '</div>' +
-                (b.note ? '<div class="note-box" style="margin-top:0.6rem;padding:0.45rem 0.65rem;font-size:0.78rem;"><strong>Note:</strong> ' + escapeHtml(b.note) + '</div>' : '') +
+        // Upcoming Months Projection (planned sub-genre classification only — titles stay a surprise)
+        var upcomingMount = document.getElementById("upcoming-roadmap-mount");
+        if (upcomingMount) {
+          var upcoming = state.books.filter(function (b) {
+            return b.monthNum > spot.monthNum && !(b.checks && b.checks.delivered);
+          });
+          if (upcoming.length === 0) {
+            upcomingMount.innerHTML = "";
+          } else {
+            upcomingMount.innerHTML =
+              '<div style="margin-bottom:0.85rem;">' +
+                '<div class="eyebrow">Coming Up</div>' +
+                '<h3 style="font-size:1.25rem;line-height:1.2;">Remaining Months &amp; Planned Genres</h3>' +
               '</div>' +
-              '<div class="card-footer">' +
-                '<button type="button" class="btn btn-sm' + (b.finished ? ' btn-primary' : '') + '" data-action="finished" data-id="' + b.id + '">' +
-                  (b.finished ? '✓ Finished' : 'Mark Finished') +
-                '</button>' +
-                '<button type="button" class="btn btn-sm" data-action="note" data-id="' + b.id + '">Edit Note</button>' +
-              '</div>' +
-            '</article>'
-          );
-        }).join("");
+              '<div class="card-grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr));">' +
+                upcoming.map(function (b) {
+                  return (
+                    '<div class="book-card" style="padding:1rem;gap:0.45rem;background:var(--surface-alt);border-style:dashed;">' +
+                      '<div class="card-top" style="margin-bottom:0.15rem;">' +
+                        '<span class="month-label">Month ' + b.monthNum + ' &bull; ' + escapeHtml(b.monthFull) + '</span>' +
+                        '<span class="badge badge-genre" style="font-size:0.68rem;">Surprise Pick</span>' +
+                      '</div>' +
+                      '<div style="font-size:0.95rem;font-weight:600;color:var(--ink);">' + escapeHtml(getGenreLabel(b.genre)) + '</div>' +
+                      '<div style="font-size:0.78rem;color:var(--muted);">' + escapeHtml(b.seriesNote || "Planned seasonal selection") + '</div>' +
+                    '</div>'
+                  );
+                }).join("") +
+              '</div>';
+          }
+        }
 
         fetchCoverIfNeeded(spot, "book");
         past.forEach(function (b) { fetchCoverIfNeeded(b, "book"); });
@@ -1856,8 +2185,10 @@
                     '<h3 class="card-title">' + escapeHtml(e.title) + '</h3>' +
                     '<div class="card-author">by ' + escapeHtml(e.author) + '</div>' +
                     '<p class="card-desc">' + escapeHtml(e.pitch) + '</p>' +
+                    (e.alt ? '<div class="card-meta" style="margin-top:0.5rem;"><strong>Alt:</strong> ' + escapeHtml(e.alt) + '</div>' : '') +
                   '</div>' +
                 '</div>' +
+                renderReviewQuoteHtml(e, true) +
               '</div>' +
               '<div style="display:flex;flex-direction:column;gap:0.55rem;border-top:1px solid var(--border);padding-top:0.8rem;">' +
                 '<div style="display:flex;gap:0.45rem;flex-wrap:wrap;">' +
@@ -1931,8 +2262,9 @@
               '<td><input type="text" data-bulk-idx="' + idx + '" data-bulk-field="author" value="' + escapeHtml(b.author) + '" /></td>' +
               '<td>' +
                 '<select data-bulk-idx="' + idx + '" data-bulk-field="genre">' +
-                  '<option value="Fiction"' + (b.genre === "Fiction" ? ' selected' : '') + '>Fiction</option>' +
-                  '<option value="Nonfiction"' + (b.genre === "Nonfiction" ? ' selected' : '') + '>Nonfiction</option>' +
+                  SUBGENRE_LIST.map(function (g) {
+                    return '<option value="' + escapeHtml(g) + '"' + (b.genre === g ? ' selected' : '') + '>' + escapeHtml(getGenreLabel(g)) + '</option>';
+                  }).join("") +
                 '</select>' +
               '</td>' +
               '<td><textarea data-bulk-idx="' + idx + '" data-bulk-field="synopsis">' + escapeHtml(b.synopsis || "") + '</textarea></td>' +
@@ -1995,6 +2327,8 @@
         document.getElementById("ce-title").value = e.title;
         document.getElementById("ce-author").value = e.author;
         document.getElementById("ce-vibe").value = e.vibe;
+        var ceAlt = document.getElementById("ce-alt");
+        if (ceAlt) ceAlt.value = e.alt || "";
         document.getElementById("ce-pitch").value = e.pitch;
         var ceCover = document.getElementById("ce-cover");
         if (ceCover) ceCover.value = e.coverUrl || "";
@@ -2061,9 +2395,10 @@
             '<div class="checklist-card" style="' + (isNext ? 'border-color:var(--forest);box-shadow:0 0 0 1px var(--forest);' : '') + '">' +
               '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:0.5rem;">' +
                 '<div>' +
-                  '<div class="month-label">Month ' + b.monthNum + ' &bull; ' + escapeHtml(b.monthFull) + (isNext ? ' &bull; <span style="color:var(--forest);">NEXT BOX UP</span>' : '') + '</div>' +
+                  '<div class="month-label">Month ' + b.monthNum + ' &bull; ' + escapeHtml(b.monthFull) + ' &bull; ' + escapeHtml(getGenreLabel(b.genre)) + (isNext ? ' &bull; <span style="color:var(--forest);">NEXT BOX UP</span>' : '') + '</div>' +
                   '<h4 style="font-size:1.08rem;margin:0.1rem 0;">' + escapeHtml(b.title) + ' <span style="font-weight:400;font-style:italic;color:var(--muted);">by ' + escapeHtml(b.author) + '</span></h4>' +
                   '<div style="font-size:0.83rem;color:#5A412F;margin-top:0.2rem;"><strong>Secret Gift Pairing:</strong> ' + escapeHtml(b.gift) + '</div>' +
+                  (b.giftNeedsReview ? '<div style="font-size:0.78rem;color:#8A4326;background:var(--terracotta-soft);border:1px solid #E6C1B1;border-radius:6px;padding:0.25rem 0.55rem;margin-top:0.35rem;display:inline-block;">⚠️ Gift pairing needs review after swap — use Gemini Gift Concierge or edit above.</div>' : '') +
                   (b.note ? '<div style="font-size:0.8rem;color:var(--terracotta);margin-top:0.2rem;"><strong>Colleen\'s Note:</strong> ' + escapeHtml(b.note) + '</div>' : '') +
                 '</div>' +
                 '<div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">' +
@@ -2103,7 +2438,7 @@
           });
         });
 
-        // Bulk-Edit Table events
+        // Bulk-Edit Table events (no auto-push; single Save All & Push button)
         var bulkBody = document.getElementById("bulk-table-body");
         if (bulkBody) {
           bulkBody.addEventListener("input", function (e) {
@@ -2128,28 +2463,12 @@
           });
         }
 
-        document.getElementById("btn-bulk-load-defaults").addEventListener("click", function () {
-          bulkDraft = clone(DEFAULT_BOOKS);
-          // Preserve Colleen's existing status/notes/checks if present
-          for (var i = 0; i < bulkDraft.length; i++) {
-            if (state.books[i]) {
-              bulkDraft[i].status = state.books[i].status || "Pending";
-              bulkDraft[i].note = state.books[i].note || "";
-              bulkDraft[i].checks = state.books[i].checks || bulkDraft[i].checks;
-            }
-          }
-          renderBulkTable();
-          updateBulkDirtyBadge();
-          showToast("Loaded finalized seasonal arc into draft — click Save All & Push to commit.");
-        });
-
         document.getElementById("btn-bulk-discard").addEventListener("click", function () {
           initBulkDraft();
           renderBulkTable();
           showToast("Discarded unsaved table edits.");
         });
 
-        // Fixed Save All & Push to Sheet handler: pushes immediately before re-rendering
         document.getElementById("btn-bulk-save").addEventListener("click", function () {
           if (!bulkDraft) return;
           var btn = this;
@@ -2157,8 +2476,8 @@
           btn.textContent = "Pushing…";
 
           state.books = clone(bulkDraft);
-          saveState(true);     // Save locally immediately without debounce
-          pushToCloud(true);   // Push directly to Google Sheet before re-rendering
+          saveState(true);
+          pushToCloud(true);
 
           renderColleenView();
           renderCuratorView();
@@ -2206,14 +2525,15 @@
             book.alt = oldPick;
             book.coverUrl = "";
             book.status = "Swapped";
+            book.giftNeedsReview = true;
             saveState();
             renderColleenView();
             showToast("Saved ✓ — Swapped to \"" + book.title + "\"!");
           } else if (action === "defer") {
-            book.status = "Deferred";
+            var nextSpot = shuffleDeferBook(book.id);
             saveState();
             renderColleenView();
-            showToast("Saved ✓ — Deferred \"" + book.title + "\" to next month.");
+            showToast("Skipped this month! Future unconfirmed months & gift pairings cascaded forward.");
           } else if (action === "note") {
             document.getElementById("note-book-id").value = String(book.id);
             document.getElementById("note-modal-month").textContent = "Month " + book.monthNum + " • " + book.monthFull;
@@ -2344,6 +2664,8 @@
           eb.title = document.getElementById("ce-title").value.trim();
           eb.author = document.getElementById("ce-author").value.trim();
           eb.vibe = document.getElementById("ce-vibe").value.trim();
+          var ceAlt = document.getElementById("ce-alt");
+          eb.alt = ceAlt ? ceAlt.value.trim() : "";
           eb.pitch = document.getElementById("ce-pitch").value.trim();
           var ceCover = document.getElementById("ce-cover");
           eb.coverUrl = ceCover ? ceCover.value.trim() : "";
