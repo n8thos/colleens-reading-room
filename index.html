@@ -1171,10 +1171,10 @@
             </div>
           </div>
 
-          <!-- Gemini Gift Concierge -->
+          <!-- Gemini Gift Concierge (Copy Prompt for Gem) -->
           <div class="panel">
             <h3 class="panel-title">Gemini Gift Concierge</h3>
-            <p class="panel-sub">Brainstorm tailored, non-generic gift pairings for any month's book.</p>
+            <p class="panel-sub">Copy a ready-to-paste prompt for your custom Gemini Gem—works on every device with no API key needed.</p>
             <div class="form-grid">
               <div class="form-grid form-grid-2">
                 <div class="field">
@@ -1182,15 +1182,15 @@
                   <select id="ai-gift-month"></select>
                 </div>
                 <div class="field">
-                  <label for="ai-gift-budget">Budget / Preferences (optional)</label>
-                  <input type="text" id="ai-gift-budget" placeholder="e.g., ~$30, tea & stationery" />
+                  <label for="ai-gift-budget">Budget / Preferences / Shop Link (optional)</label>
+                  <input type="text" id="ai-gift-budget" placeholder="e.g., ~$30, tea from Seven Teahouse" />
                 </div>
               </div>
               <div class="action-row">
-                <button type="button" class="btn btn-primary btn-sm" id="btn-ai-gift">Ask Gemini for Gift Ideas</button>
-                <button type="button" class="btn btn-sm btn-gold" id="btn-ai-gift-apply" style="display:none;">Use as Secret Gift Pairing</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-ai-gift-copy">Copy Prompt for Gemini Gem</button>
+                <a class="btn btn-sm btn-gold" href="https://gemini.google.com/gems/view" target="_blank" rel="noopener noreferrer">Open Gemini Gems ↗</a>
               </div>
-              <div id="ai-gift-output" style="display:none;background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.85rem 1rem;font-size:0.84rem;line-height:1.5;white-space:pre-wrap;color:var(--ink);"></div>
+              <div id="ai-gift-output" style="display:none;background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.85rem 1rem;font-size:0.82rem;line-height:1.5;white-space:pre-wrap;color:var(--ink);"></div>
             </div>
           </div>
 
@@ -1362,7 +1362,6 @@
       var memoryFallback = null;
       var syncTimer = null;
       var state = null;
-      var lastAiGiftText = "";
       var bulkDraft = null;
 
       var SUBGENRE_META = {
@@ -2530,7 +2529,7 @@
             renderColleenView();
             showToast("Saved ✓ — Swapped to \"" + book.title + "\"!");
           } else if (action === "defer") {
-            var nextSpot = shuffleDeferBook(book.id);
+            shuffleDeferBook(book.id);
             saveState();
             renderColleenView();
             showToast("Skipped this month! Future unconfirmed months & gift pairings cascaded forward.");
@@ -2788,70 +2787,23 @@
           showToast("Downloaded Nate prep .ics for " + b.monthFull + "!");
         });
 
-        // Gemini Gift Concierge
-        document.getElementById("btn-ai-gift").addEventListener("click", function () {
+        // Gemini Gift Concierge (Copy Prompt for Custom Gem)
+        document.getElementById("btn-ai-gift-copy").addEventListener("click", function () {
           var id = parseInt(document.getElementById("ai-gift-month").value, 10) || 1;
           var b = state.books.find(function (x) { return x.id === id; });
           if (!b) return;
           var extra = document.getElementById("ai-gift-budget").value.trim();
           var out = document.getElementById("ai-gift-output");
-          var applyBtn = document.getElementById("btn-ai-gift-apply");
-          var btn = document.getElementById("btn-ai-gift");
-
-          out.style.display = "block";
-          out.textContent = "Thinking of bespoke gift pairings for \"" + b.title + "\"...";
-          btn.disabled = true;
-          applyBtn.style.display = "none";
 
           var prompt =
-            "Suggest 3 thoughtful, cohesive, non-generic gift items (1 sensory item like tea/candle/chocolate, 1 functional reading companion, 1 small thematic touch) for a monthly book box featuring \"" +
-            b.title + "\" by " + b.author + " (" + b.genre + "). Synopsis: " + b.synopsis +
-            (extra ? " Preferences/budget: " + extra + "." : "") +
-            " Keep it concise (3 short bullet points) and ready to paste into a curator checklist.";
+            "Month " + b.monthNum + " (" + b.monthFull + ") Book: \"" + b.title + "\" by " + b.author + "\n" +
+            "Sub-Genre: " + b.genre + "\n" +
+            "Synopsis: " + b.synopsis +
+            (extra ? "\nBudget / Preferences / Shop: " + extra : "");
 
-          var apiKey = "";
-          var apiUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=" + apiKey;
-
-          fetch(apiUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
-              systemInstruction: {
-                parts: [{ text: "You are a refined, tasteful literary gift-box curator. Provide specific, elevated, non-cliche pairings." }]
-              }
-            })
-          })
-            .then(function (res) {
-              if (!res.ok) throw new Error("HTTP " + res.status);
-              return res.json();
-            })
-            .then(function (result) {
-              var text = result && result.candidates && result.candidates[0] &&
-                result.candidates[0].content && result.candidates[0].content.parts &&
-                result.candidates[0].content.parts[0] && result.candidates[0].content.parts[0].text;
-              if (!text) throw new Error("No suggestion returned");
-              lastAiGiftText = text.trim();
-              out.textContent = lastAiGiftText;
-              applyBtn.style.display = "inline-flex";
-            })
-            .catch(function () {
-              out.textContent = "Could not reach Gemini right now. You can still edit the Secret Gift Pairing manually above.";
-            })
-            .finally(function () {
-              btn.disabled = false;
-            });
-        });
-
-        document.getElementById("btn-ai-gift-apply").addEventListener("click", function () {
-          if (!lastAiGiftText) return;
-          var id = parseInt(document.getElementById("ai-gift-month").value, 10) || 1;
-          var b = state.books.find(function (x) { return x.id === id; });
-          if (!b) return;
-          b.gift = lastAiGiftText.replace(/\n+/g, " ");
-          saveState();
-          renderCuratorView();
-          showToast("Saved Gemini gift pairing to Month " + b.monthNum + "!");
+          out.style.display = "block";
+          out.textContent = prompt;
+          copyToClipboard(prompt, "Prompt copied! Paste it into your Gemini Gem.");
         });
 
         // Backup Export / Import / Reset
