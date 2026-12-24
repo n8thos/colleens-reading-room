@@ -854,6 +854,10 @@
       padding: 1rem;
     }
 
+    #modal-pin {
+      z-index: 110;
+    }
+
     .modal-backdrop.open {
       display: flex;
     }
@@ -924,6 +928,73 @@
 
     .toast.warn {
       background: var(--terracotta);
+    }
+
+    /* Christmas Morning Blur Gate */
+    body.xmas-locked > header,
+    body.xmas-locked > main,
+    body.xmas-locked > footer {
+      filter: blur(14px);
+      pointer-events: none;
+      user-select: none;
+      transition: filter 0.4s ease;
+    }
+
+    .xmas-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      background: rgba(36, 59, 50, 0.42);
+      backdrop-filter: blur(6px);
+    }
+
+    body.xmas-locked .xmas-gate {
+      display: flex;
+    }
+
+    .xmas-card {
+      background: var(--surface);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      max-width: 440px;
+      width: 100%;
+      padding: 2rem 1.75rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    }
+
+    .xmas-gift-icon {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 1rem;
+      display: block;
+    }
+
+    .xmas-countdown {
+      display: inline-block;
+      margin: 0.85rem 0 1.15rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid #E6CE95;
+      color: #5E4612;
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .xmas-curator-link {
+      margin-top: 1rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: none;
+      border: none;
+      text-decoration: underline;
+      cursor: pointer;
     }
 
     /* Footer */
@@ -1351,6 +1422,38 @@
   <!-- Toast Container -->
   <div class="toast-wrap" id="toast-wrap"></div>
 
+  <!-- Christmas Morning Lock & Colleen Login Overlay -->
+  <div class="xmas-gate" id="xmas-gate" role="dialog" aria-modal="true" aria-labelledby="xmas-title">
+    <div class="xmas-card">
+      <svg class="xmas-gift-icon" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+        <rect x="16" y="38" width="64" height="44" rx="6" fill="#B86B4B" />
+        <rect x="12" y="26" width="72" height="16" rx="4" fill="#A2593B" />
+        <rect x="43" y="26" width="10" height="56" fill="#C49A45" />
+        <rect x="16" y="52" width="64" height="8" fill="#C49A45" />
+        <path d="M48 26 C38 8, 20 14, 30 26 Z" fill="#C49A45" />
+        <path d="M48 26 C58 8, 76 14, 66 26 Z" fill="#D8B25C" />
+        <circle cx="48" cy="26" r="5" fill="#9E792D" />
+      </svg>
+      <div class="eyebrow">A Gift For Colleen</div>
+      <h2 id="xmas-title" style="font-size:1.65rem;margin-top:0.2rem;color:var(--forest);">Do Not Open Until Christmas</h2>
+      <p id="xmas-subtitle" style="font-size:0.9rem;color:var(--muted);margin-top:0.45rem;">
+        Your Reading Room unlocks on <strong>December 25 at 6:00 AM EST</strong>.
+      </p>
+      <div class="xmas-countdown" id="xmas-countdown">Checking clock…</div>
+
+      <form id="reader-login-form" class="form-grid" style="text-align:left;">
+        <div class="field">
+          <label for="reader-token-input">Passcode</label>
+          <input type="password" id="reader-token-input" placeholder="Enter your passcode" autocomplete="off" style="text-align:center;" />
+          <div class="error-text" id="reader-login-error"></div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="btn-reader-login">Unwrap Reading Room</button>
+      </form>
+
+      <button type="button" class="xmas-curator-link" id="btn-xmas-curator">Curator login (Nate)</button>
+    </div>
+  </div>
+
   <script>
     (function () {
       "use strict";
@@ -1358,6 +1461,11 @@
       var STORAGE_KEY = "colleens_reading_room_v2";
       var DEFAULT_SYNC_URL = "https://script.google.com/macros/s/AKfycbx5h917exVh7QZATUZDCULJzTuu4b6AQk3f2c8Ecm1CUO0rt5JtVBYZj0S0Ei0zZtJ0/exec";
       var SYNC_URL_KEY = "colleens_reading_room_sync_url";
+      var READER_TOKEN_KEY = "colleens_reading_room_reader_token";
+      var CURATOR_PASS_KEY = "colleens_reading_room_curator_pass";
+      var CONTACTS_KEY = "colleens_reading_room_local_contacts";
+      var UNLOCK_AT_MS = new Date("2026-12-25T06:00:00-05:00").getTime();
+      var xmasTimer = null;
       var curatorUnlocked = false;
       var memoryFallback = null;
       var syncTimer = null;
@@ -1723,6 +1831,28 @@
         return DEFAULT_SYNC_URL;
       }
 
+      function getReaderToken() {
+        try { return (window.localStorage.getItem(READER_TOKEN_KEY) || "").trim(); } catch (err) { return ""; }
+      }
+
+      function getCuratorPass() {
+        try { return (window.localStorage.getItem(CURATOR_PASS_KEY) || "").trim(); } catch (err) { return ""; }
+      }
+
+      function loadLocalContacts() {
+        try {
+          var raw = window.localStorage.getItem(CONTACTS_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (err) {}
+        return { colleenEmail: "", colleenPhone: "", pageUrl: "" };
+      }
+
+      function saveLocalContacts() {
+        try {
+          window.localStorage.setItem(CONTACTS_KEY, JSON.stringify(state.contacts || {}));
+        } catch (err) {}
+      }
+
       function setSyncStatus(text, styleClass) {
         var badge = document.getElementById("sync-status-badge");
         if (!badge) return;
@@ -1740,40 +1870,82 @@
       function pushToCloud(showMessage) {
         var url = getSyncUrl();
         if (!url) return;
+        var curatorPass = getCuratorPass();
+        var readerToken = getReaderToken();
+        if (!curatorPass && !readerToken) {
+          setSyncStatus("Token needed", "badge-pending");
+          return;
+        }
         setSyncStatus("Saving…", "badge-pending");
+
+        var payload;
+        if (curatorUnlocked && curatorPass) {
+          var cleanState = clone(state);
+          delete cleanState.pin;
+          delete cleanState.contacts;
+          payload = { curator: curatorPass, state: cleanState };
+        } else {
+          payload = {
+            token: readerToken,
+            action: "readerUpdate",
+            books: state.books.map(function (b) {
+              return { id: Number(b.id) || 0, status: b.status, note: b.note || "", rating: Number(b.rating) || 0, finished: !!b.finished };
+            }),
+            ebooks: state.ebooks.map(function (e) {
+              return { id: Number(e.id) || 0, saved: !!e.saved, read: !!e.read, note: e.note || "" };
+            })
+          };
+        }
+
         fetch(url, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(state)
+          body: JSON.stringify(payload)
         })
           .then(function (res) {
             if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          })
+          .then(function (resp) {
+            if (!resp || !resp.ok) throw new Error((resp && resp.error) || "Rejected");
             setSyncStatus("Synced", "badge-confirmed");
             if (showMessage) showToast("Saved & pushed to Google Sheet ✓");
           })
           .catch(function () {
-            setSyncStatus("Offline / Retry", "badge-deferred");
-            if (showMessage) showToast("Could not push to Google Sheet. Check URL & access.", true);
+            setSyncStatus("Offline / Auth Error", "badge-deferred");
+            if (showMessage) showToast("Could not push to Google Sheet. Check passcode/token.", true);
           });
       }
 
       function pullFromCloud(showMessage) {
         var url = getSyncUrl();
         if (!url) return;
+        var curatorPass = getCuratorPass();
+        var readerToken = getReaderToken();
+        var qs = "?t=" + Date.now();
+        if (curatorUnlocked && curatorPass) {
+          qs += "&curator=" + encodeURIComponent(curatorPass);
+        } else if (readerToken) {
+          qs += "&token=" + encodeURIComponent(readerToken);
+        } else {
+          setSyncStatus("Token needed", "badge-pending");
+          return;
+        }
         setSyncStatus("Syncing…", "badge-pending");
-        fetch(url + "?t=" + Date.now(), { method: "GET" })
+        fetch(url + qs, { method: "GET" })
           .then(function (res) {
             if (!res.ok) throw new Error("HTTP " + res.status);
             return res.json();
           })
           .then(function (parsed) {
-            var payload = (parsed && parsed.state) ? parsed.state : parsed;
+            if (!parsed || parsed.ok === false) throw new Error((parsed && parsed.error) || "Unauthorized");
+            var payload = (parsed && parsed.state) ? parsed.state : null;
             if (payload && Array.isArray(payload.books) && payload.books.length === 12) {
+              var localContacts = loadLocalContacts();
               state = payload;
               state.books = mergeBooksWithReviews(state.books);
               state.ebooks = mergeEbooksWithDefaults(state.ebooks);
-              if (!state.pin) state.pin = "1984";
-              if (!state.contacts) state.contacts = { colleenEmail: "", colleenPhone: "" };
+              state.contacts = localContacts;
               saveState(true);
               renderColleenView();
               renderEbooksView();
@@ -1782,12 +1954,12 @@
               if (showMessage) showToast("Synced latest data from Google Sheet!");
             } else {
               setSyncStatus("Ready (Empty Sheet)", "badge-genre");
-              if (showMessage) showToast("Sheet is empty—click 'Push Local State' to initialize it.");
+              if (showMessage) showToast("Sheet is empty—unlock Curator's Desk and push local state.");
             }
           })
           .catch(function () {
             setSyncStatus("Sync Unavailable", "badge-deferred");
-            if (showMessage) showToast("Could not pull from Google Sheet. Check URL & access.", true);
+            if (showMessage) showToast("Could not pull from Google Sheet. Check passcode/token.", true);
           });
       }
 
@@ -2602,21 +2774,46 @@
         document.getElementById("pin-form").addEventListener("submit", function (e) {
           e.preventDefault();
           var entered = document.getElementById("pin-input").value.trim();
-          if (entered === (state.pin || "1984")) {
-            curatorUnlocked = true;
-            closeModal("modal-pin");
-            switchTab("curator");
-            showToast("Curator's Desk unlocked.");
-          } else {
-            document.getElementById("pin-error").classList.add("show");
-            document.getElementById("pin-input").value = "";
-            document.getElementById("pin-input").focus();
+          var errEl = document.getElementById("pin-error");
+          if (!entered) {
+            errEl.textContent = "Please enter your Curator Passcode.";
+            errEl.classList.add("show");
+            return;
           }
+          var url = getSyncUrl();
+          fetch(url + "?curator=" + encodeURIComponent(entered) + "&t=" + Date.now(), { method: "GET" })
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+              if (data && data.ok && data.role === "curator") {
+                try { window.localStorage.setItem(CURATOR_PASS_KEY, entered); } catch (err) {}
+                curatorUnlocked = true;
+                document.body.classList.remove("xmas-locked");
+                if (xmasTimer) { clearInterval(xmasTimer); xmasTimer = null; }
+                if (data.state && Array.isArray(data.state.books)) {
+                  var localContacts = loadLocalContacts();
+                  state = data.state;
+                  state.contacts = localContacts;
+                  saveState(true);
+                }
+                closeModal("modal-pin");
+                switchTab("curator");
+                showToast("Curator's Desk unlocked.");
+              } else {
+                errEl.textContent = "Incorrect Curator Passcode.";
+                errEl.classList.add("show");
+                document.getElementById("pin-input").value = "";
+              }
+            })
+            .catch(function () {
+              errEl.textContent = "Could not verify passcode with server.";
+              errEl.classList.add("show");
+            });
         });
 
         document.getElementById("btn-lock-curator").addEventListener("click", function () {
           curatorUnlocked = false;
           switchTab("colleen");
+          applyGateState();
           showToast("Curator View locked.");
         });
 
@@ -2864,12 +3061,166 @@
         document.getElementById("btn-sync-push").addEventListener("click", function () {
           pushToCloud(true);
         });
+
+        // Colleen's Login (Christmas Gate)
+        var readerLoginForm = document.getElementById("reader-login-form");
+        if (readerLoginForm) {
+          readerLoginForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            var errEl = document.getElementById("reader-login-error");
+            errEl.classList.remove("show");
+
+            var token = document.getElementById("reader-token-input").value.trim();
+            if (!token) {
+              errEl.textContent = "Please enter your passcode.";
+              errEl.classList.add("show");
+              return;
+            }
+
+            if (Date.now() < UNLOCK_AT_MS) {
+              errEl.textContent = "Locked until 12/25 at 6:00 AM EST — no peeking yet!";
+              errEl.classList.add("show");
+              return;
+            }
+
+            var btn = document.getElementById("btn-reader-login");
+        // PIN form
+        document.getElementById("pin-form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var entered = document.getElementById("pin-input").value.trim();
+          var errEl = document.getElementById("pin-error");
+          errEl.classList.remove("show");
+
+          if (!entered) {
+            errEl.textContent = "Please enter your Curator Passcode.";
+            errEl.classList.add("show");
+            return;
+          }
+
+          // Never allow Colleen's passcode to unlock Curator view
+          if (entered === "2336") {
+            errEl.textContent = "That passcode is for Colleen's view, not Curator login.";
+            errEl.classList.add("show");
+            document.getElementById("pin-input").value = "";
+            return;
+          }
+
+          var url = getSyncUrl();
+          fetch(url + "?curator=" + encodeURIComponent(entered) + "&t=" + Date.now(), { method: "GET" })
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+              if (data && data.ok && data.role === "curator") {
+                try { window.localStorage.setItem(CURATOR_PASS_KEY, entered); } catch (err) {}
+                curatorUnlocked = true;
+                document.body.classList.remove("xmas-locked");
+                if (xmasTimer) { clearInterval(xmasTimer); xmasTimer = null; }
+                if (data.state && Array.isArray(data.state.books)) {
+                  var localContacts = loadLocalContacts();
+                  state = data.state;
+                  state.contacts = localContacts;
+                  saveState(true);
+                }
+                closeModal("modal-pin");
+                switchTab("curator");
+                showToast("Curator's Desk unlocked.");
+              } else {
+                // Fallback if Apps Script hasn't been updated with role: "curator" yet
+                var savedPass = getCuratorPass();
+                var localPin = (state && state.pin) ? String(state.pin).trim() : "1984";
+                if (entered === savedPass || (localPin !== "2336" && entered === localPin)) {
+                  try { window.localStorage.setItem(CURATOR_PASS_KEY, entered); } catch (err) {}
+                  curatorUnlocked = true;
+                  document.body.classList.remove("xmas-locked");
+                  if (xmasTimer) { clearInterval(xmasTimer); xmasTimer = null; }
+                  closeModal("modal-pin");
+                  switchTab("curator");
+                  showToast("Curator's Desk unlocked (local fallback).");
+                } else {
+                  errEl.textContent = "Incorrect Curator Passcode.";
+                  errEl.classList.add("show");
+                  document.getElementById("pin-input").value = "";
+                }
+              }
+            })
+            .catch(function () {
+              var savedPass = getCuratorPass();
+              var localPin = (state && state.pin) ? String(state.pin).trim() : "1984";
+              if (entered === savedPass || (localPin !== "2336" && entered === localPin)) {
+                try { window.localStorage.setItem(CURATOR_PASS_KEY, entered); } catch (err) {}
+                curatorUnlocked = true;
+                document.body.classList.remove("xmas-locked");
+                if (xmasTimer) { clearInterval(xmasTimer); xmasTimer = null; }
+                closeModal("modal-pin");
+                switchTab("curator");
+                showToast("Curator's Desk unlocked (offline).");
+              } else {
+                errEl.textContent = "Could not verify passcode with server.";
+                errEl.classList.add("show");
+              }
+            });
+        });
+          });
+        }
+
+        var xmasCuratorBtn = document.getElementById("btn-xmas-curator");
+        if (xmasCuratorBtn) {
+          xmasCuratorBtn.addEventListener("click", function () {
+            document.getElementById("pin-input").value = "";
+            document.getElementById("pin-error").classList.remove("show");
+            openModal("modal-pin");
+            setTimeout(function () { document.getElementById("pin-input").focus(); }, 60);
+          });
+        }
+      }
+
+      function updateXmasGate() {
+        var cd = document.getElementById("xmas-countdown");
+        var btn = document.getElementById("btn-reader-login");
+        var input = document.getElementById("reader-token-input");
+        if (!cd) return;
+
+        var diff = UNLOCK_AT_MS - Date.now();
+        if (diff <= 0) {
+          cd.textContent = "Merry Christmas! It's time to unwrap.";
+          if (btn) btn.disabled = false;
+          if (input) input.disabled = false;
+          if (xmasTimer) { clearInterval(xmasTimer); xmasTimer = null; }
+          return;
+        }
+
+        // Keep input enabled so Colleen can type her passcode, while blocking unlock until 6 AM EST
+        if (btn) btn.disabled = true;
+        if (input) input.disabled = false;
+
+        var hrs = Math.floor(diff / 3600000);
+        var mins = Math.floor((diff % 3600000) / 60000);
+        var secs = Math.floor((diff % 60000) / 1000);
+        cd.textContent = "Unlocks in " + hrs + "h " + mins + "m " + secs + "s";
+      }
+
+      function applyGateState() {
+        if (curatorUnlocked) {
+          document.body.classList.remove("xmas-locked");
+          return;
+        }
+        var hasToken = !!getReaderToken();
+        var isUnlockedTime = Date.now() >= UNLOCK_AT_MS;
+        if (!isUnlockedTime || !hasToken) {
+          document.body.classList.add("xmas-locked");
+          updateXmasGate();
+          if (!xmasTimer && !isUnlockedTime) {
+            xmasTimer = setInterval(updateXmasGate, 1000);
+          }
+        } else {
+          document.body.classList.remove("xmas-locked");
+        }
       }
 
       document.addEventListener("DOMContentLoaded", function () {
         loadState();
         bindEvents();
         switchTab("colleen");
+        applyGateState();
         pullFromCloud(false);
       });
     })();
